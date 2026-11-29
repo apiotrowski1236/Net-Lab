@@ -529,7 +529,12 @@ export const firewallTypesLab: LabDef = {
 
         The IT director has a question for you: "Which kind of firewall should each of these be? A next-generation box costs three times as much as the others." Today you test each kind and then make the call.
 
+        :::guided
         Click [[fwA]], [[fwB]], and [[branch]]. In each one, scroll to **Firewall rules** and read its **Type**.
+        :::
+        :::objective
+        Look inside [[fwA]], [[fwB]], and [[branch]]. Find out what type of firewall each one is, and read its rules.
+        :::
 
         A reminder: a firewall reads its rules from the top, the first rule that matches decides, and the **implicit deny** blocks anything no rule allowed.
 
@@ -564,10 +569,17 @@ export const firewallTypesLab: LabDef = {
       body: md`
         Both of the hospital's firewalls are **stateful**: they remember conversations. A **stateless** firewall remembers nothing. It checks each packet by itself, using only the packet's **header**: the protocol, addresses, and ports written on the outside of the packet.
 
+        :::guided
         1. Click [[fwA]]. Under **Firewall rules**, switch **Type** to **Stateless**.
         2. Press **Nurse station opens the clinic portal**. The request goes out. Read what happens to the reply.
         3. The hospital's requirement: *staff must be able to open web sites.* A reply from a web site comes **from** port 443. Add a rule that lets those replies in. Put 443 in the port box on the **from** line, not the **to** line.
         4. A new rule goes to the bottom, below the DENY rule. Use the arrows to move it above the DENY rule. Then test again.
+        :::
+        :::objective
+        Make [[fwA]] stateless, and find out what happens when the nurse station opens the clinic portal.
+
+        Then meet the hospital's requirement: *staff must be able to open web sites.* A reply from a web site comes **from** port 443. Get those replies in, and keep the attacker's SSH blocked.
+        :::
       `,
       focus: ['fwA', 'nurse', 'clinic'],
       open: { inspect: 'fwA' },
@@ -616,7 +628,13 @@ export const firewallTypesLab: LabDef = {
       body: md`
         The usual reply rule lets in anything that comes **from port 443**, to any address. (If your rule was narrower, the lab added the usual one for this step.) But the sender writes the source port, and an attacker can write anything.
 
-        Now you act as the [[attacker]]. Press **Attacker sends a fake reply**: a packet from port 443 that answers nothing anyone asked. Then press **Attacker tries SSH from port 443**. SSH isn't a reply at all, but it comes from port 443.
+        Now you act as the [[attacker]].
+        :::guided
+        Press **Attacker sends a fake reply**: a packet from port 443 that answers nothing anyone asked. Then press **Attacker tries SSH from port 443**. SSH isn't a reply at all, but it comes from port 443.
+        :::
+        :::objective
+        Use that rule to get two packets in to [[web]]. One is a fake reply: a packet from port 443 that answers nothing anyone asked. The other is SSH sent from port 443. SSH isn't a reply at all.
+        :::
 
         (Some stateless firewalls also check a TCP **flag**: a marker in the header that says whether a packet starts a new connection. A new connection has to say it's new, so a flag check would stop this SSH. Firewall A doesn't check flags, so the SSH gets in here. A flag check still wouldn't stop the fake reply: the attacker can mark it as a reply.)
       `,
@@ -666,11 +684,22 @@ export const firewallTypesLab: LabDef = {
       body: md`
         A **stateful** firewall keeps a **connection table**: a list of the conversations it has allowed. A packet that looks like a reply gets in only if it matches a conversation in the table: the same addresses and ports. (A home router does this too.)
 
+        :::guided
         1. Switch [[fwA]] back to **Stateful**.
         2. Press **Nurse station opens the clinic portal**, and find the conversation in Firewall A's **Connection table**.
         3. Press **Attacker sends a fake reply** and **Attacker tries SSH from port 443** again.
+        :::
+        :::objective
+        Make [[fwA]] stateful again. Open the clinic portal from the nurse station, and find that conversation in Firewall A's connection table. Then try both of the attacker's packets again.
+        :::
 
-        One attack still gets in. Delete every rule that lets in packets **from** port 443: its **Source** column says "from port 443". Keep the rule that lets patients reach the web server: its **To port** is 443. Then test again, and check that the clinic portal still works.
+        One attack still gets in.
+        :::guided
+        Delete every rule that lets in packets **from** port 443: its **Source** column says "from port 443". Keep the rule that lets patients reach the web server: its **To port** is 443. Then test again, and check that the clinic portal still works.
+        :::
+        :::objective
+        Close that hole by taking out the rules Firewall A no longer needs now that it has a connection table. Keep the rule that lets patients reach the web server. Then check that both attacks are blocked and the clinic portal still works.
+        :::
       `,
       setup: replyHole,
       focus: ['fwA'],
@@ -742,7 +771,12 @@ export const firewallTypesLab: LabDef = {
       body: md`
         A nurse opened an email attachment. It installed a **remote-control program** on [[nurse]]. The program calls the attacker's computer on port 443, so on the outside it looks like a web page.
 
+        :::guided
         Press **Remote-control program calls the attacker**. Watch it cross both firewalls.
+        :::
+        :::objective
+        Let the program make its call, and watch what each firewall does with it.
+        :::
       `,
       setup: (sim) => {
         if (mode(sim, 'fwA') !== 'stateful') sim.fwSetMode('fwA', 'stateful');
@@ -781,10 +815,21 @@ export const firewallTypesLab: LabDef = {
       body: md`
         A **next-generation firewall** (NGFW) does everything a stateful firewall does. It also uses **deep packet inspection**: it looks inside each new conversation to see which program is talking. Its rules can name a program instead of a port.
 
+        :::guided
         1. Switch [[fwA]] to **Next-generation**. Press **Remote-control program calls the attacker**. The hospital set its NGFW to block a program that uses another program's port, so this call on 443 is blocked.
         2. The attacker updates the program. Press **Remote-control program tries port ${ODD_PORT}**. No program is known for that port, so there's nothing to compare. It gets out.
+        :::
+        :::objective
+        Make [[fwA]] next-generation, and try the program's call on port 443 again. The hospital set its NGFW to block a program that uses another program's port. Then the attacker updates the program to use port ${ODD_PORT}, where no program is known. Find out if it gets out.
+        :::
 
-        The requirement: *the remote-control program may not leave the hospital, on any port. Staff still need the clinic portal.* Add an **out** rule that denies it. In the **Program** menu it's called **Remote-control tool**. Move the rule above rule 1, then test all three buttons.
+        The requirement: *the remote-control program may not leave the hospital, on any port. Staff still need the clinic portal.*
+        :::guided
+        Add an **out** rule that denies it. In the **Program** menu it's called **Remote-control tool**. Move the rule above rule 1, then test all three buttons.
+        :::
+        :::objective
+        Write a rule on [[fwA]] that meets it by naming the program. Then test it: the program can't get out on either port, and the nurse station still opens the clinic portal.
+        :::
 
         (In the simulation, each packet names its program. A real NGFW recognizes programs from clues like the server's name and the pattern of the traffic, often without decrypting anything.)
       `,
@@ -852,13 +897,23 @@ export const firewallTypesLab: LabDef = {
       body: md`
         [[fwA]] has a rule that lets anyone on the internet send HTTPS to [[web]], so patients can look up their appointments. An attacker can hide an attack inside a request that this rule allows.
 
+        :::guided
         1. Press **Attacker looks up a booking**.
         2. Open the **Logs** tab and click the web server's line for the attacker's request. Look at what comes after \`id=7\`.
+        :::
+        :::objective
+        Send the attacker's booking lookup to [[web]]. Then find the web server's log line for that request, and look at what comes after \`id=7\`.
+        :::
 
         The extra \`' OR '1'='1\` changes the question the web app asks its database to "booking 7, or 1 equals 1". 1 always equals 1, so the database shows every booking. Hiding database commands in a request is called **SQL injection**.
 
+        :::guided
         3. Turn on **Intrusion prevention** on [[fwA]] (**IPS** in the log). It compares what each allowed request carries with **signatures**: patterns of known attacks. A match is blocked as it arrives. Send the attack again.
         4. Click Firewall A's alert line in the **Logs** tab.
+        :::
+        :::objective
+        Stop the attack with [[fwA]]'s **intrusion prevention** (**IPS** in the log). It compares what each allowed request carries with **signatures**: patterns of known attacks. A match is blocked as it arrives. Then find and open Firewall A's alert about the attack.
+        :::
 
         (HTTPS is encrypted. A real NGFW can read inside only because the hospital gives it the key.)
       `,
@@ -1005,7 +1060,12 @@ export const firewallTypesLab: LabDef = {
 
         The budget for both firewalls together is **${money(BUDGET)}**.
 
+        :::guided
         Choose a type for [[fwA]] and for [[fwB]]. Your rules stay the same. Then press **Run the hospital's tests**. Each test says which firewall it checks. Try cheaper types too: the tests show what each one misses. Finish with types that pass every test within the budget.
+        :::
+        :::objective
+        Pick a type for [[fwA]] and for [[fwB]] so the hospital's tests all pass and the two together fit the budget. Your rules stay the same. Each test says which firewall it checks.
+        :::
       `,
       setup: (sim) => {
         if (mode(sim, 'fwA') !== 'stateful') sim.fwSetMode('fwA', 'stateful');
@@ -1066,9 +1126,21 @@ export const firewallTypesLab: LabDef = {
       body: md`
         The branch office is small: one router and [[desk]]. It has no firewall box. The firewall is software built into [[branch]]. Many routers have a stateful firewall built in, but this older one can only be **stateless**. (In step 9 the lab gave the branch router a rule, so the hospital's tests could reach the front desk. That rule is gone now, so you write your own.)
 
-        Since the branch opened, the front desk can't open the hospital's web app. Press **Front desk opens the web app** and find where the reply stops.
+        Since the branch opened, the front desk can't open the hospital's web app.
+        :::guided
+        Press **Front desk opens the web app** and find where the reply stops.
+        :::
+        :::objective
+        Find out where the web app's reply stops.
+        :::
 
-        The requirement: *the front desk uses the hospital web app at ${WEB}. Nothing else from the internet gets in.* Write the rule on [[branch]]. Then test the attacker's fake reply too.
+        The requirement: *the front desk uses the hospital web app at ${WEB}. Nothing else from the internet gets in.*
+        :::guided
+        Write the rule on [[branch]]. Then test the attacker's fake reply too.
+        :::
+        :::objective
+        Make [[branch]] meet it. Then test it against the attacker's fake replies.
+        :::
 
         (A real branch would reach the hospital through a **VPN**, a protected tunnel across the internet. The map leaves it out.)
       `,

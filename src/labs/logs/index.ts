@@ -173,14 +173,21 @@ export const logsLab: LabDef = {
 
         Everything here is a simulation of one night at the utility. The attacks already happened. Your job this morning is to find them.
 
+        :::guided
         Open the **Logs** tab and read one line from each kind of source:
+        :::
+        :::objective
+        Find and open one log line from each kind of source:
+        :::
 
         1. A **firewall** line from [[fw]].
         2. A **switch** line from [[sw]].
         3. A **server** line from [[files]].
         4. A **sensor** line from [[nids]], the intrusion detection sensor. It plugs into the switch's **mirror port**, which sends it a copy of every **frame**, or message, that crosses the switch.
 
+        :::guided
         Use the device filter at the top of the tab to jump between them. Click a line to open its fields.
+        :::
       `,
       open: 'logs',
       focus: ['siem', 'nids', 'fw', 'files'],
@@ -230,11 +237,17 @@ export const logsLab: LabDef = {
 
         Something tried to break into [[files]] last night. Find it.
 
+        :::guided
         1. Set the device filter to the Records server.
         2. Check **Warnings and alerts only** to hide the routine lines.
         3. Type \`fail\` in the search box.
 
-        Open one of the failed sign-in lines. They all come from the same outside address, over **SSH**, a remote login program. Rule 1 on [[fw]] lets SSH in to this server so an outside support company can fix it from far away. That open door is how the sign-in attempts got through.
+        Open one of the failed sign-in lines.
+        :::
+        :::objective
+        Narrow the log down until you find the failed sign-ins on [[files]], then open one.
+        :::
+        They all come from the same outside address, over **SSH**, a remote login program. Rule 1 on [[fw]] lets SSH in to this server so an outside support company can fix it from far away. That open door is how the sign-in attempts got through.
       `,
       open: 'logs',
       focus: ['files'],
@@ -269,9 +282,21 @@ export const logsLab: LabDef = {
       body: md`
         A **NIDS**, a network intrusion detection system, watches traffic and raises an **alert** when it sees something it knows is bad. [[nids]] is a NIDS. Its rules have been off since 02:00, when a signature update failed. That is why nothing caught the intruder after 2 a.m.
 
-        Click [[nids]] and find the **Detection** section in its inspector. Turn on the **signature set**. A signature is a stored pattern for a known attack, the way antivirus knows a known virus.
+        :::guided
+        Click [[nids]] and find the **Detection** section in its inspector. Turn on the **signature set**.
+        :::
+        :::objective
+        Turn on the **signature set** on [[nids]].
+        :::
+        A signature is a stored pattern for a known attack, the way antivirus knows a known virus.
 
-        Then press **Replay last night's attack**. It plays the recorded traffic again now, so the alert carries this morning's time.
+        :::guided
+        Then press **Replay last night's attack**.
+        :::
+        :::objective
+        Then replay last night's attack, and see what the sensor catches.
+        :::
+        It plays the recorded traffic again now, so the alert carries this morning's time.
 
         Some terms for what you will see:
 
@@ -321,7 +346,12 @@ export const logsLab: LabDef = {
       body: md`
         At 03:12 last night, [[pc2]] in finance sent a large upload to \`${EXFIL}\`. Nobody was at work. No list of known-bad addresses has ever seen that IP.
 
+        :::guided
         Press **Replay the 3 a.m. upload**. Watch whether the signature set raises an alert.
+        :::
+        :::objective
+        Replay the upload, and find out if the signature set catches it.
+        :::
 
         A detector can be wrong in two ways. A **false positive** is an alert on something harmless. A **false negative** is a real attack that raises no alert.
       `,
@@ -361,10 +391,15 @@ export const logsLab: LabDef = {
       body: md`
         **Anomaly-based** detection works the other way. First it records a **baseline** from a clean, normal week of saved traffic. The baseline shows who talks to whom, how much, and at what hours. Then it gives each connection a **deviation** score. The score adds 1 for each odd thing: outside office hours, an address the computer never uses, and an upload over 10 times its usual size.
 
+        :::guided
         1. Press **Record a clean-week baseline** below.
         2. In [[nids]]'s **Detection** section, set the **tolerance** to **Medium**. The tolerance is the deviation that sets off an alert.
         3. Turn on **anomaly detection** there too.
         4. Press **Replay the 3 a.m. upload** again, then **Replay the 2 a.m. backup**.
+        :::
+        :::objective
+        Record a clean-week baseline. Then turn on **anomaly detection** on [[nids]], with its **tolerance** at **Medium**. The tolerance is the deviation that sets off an alert. Test it on the 3 a.m. upload and on the 2 a.m. backup.
+        :::
 
         The backup is normal work. Every afternoon [[backup]] sends a small copy of the records to a backup site outside the utility, so that address is already in the baseline. Once a month, at 2 a.m., it sends the full 40 MB. Watch which replays raise an alert. The table in [[nids]]'s Detection section keeps each replay's score.
       `,
@@ -418,9 +453,14 @@ export const logsLab: LabDef = {
       body: md`
         A NIDS only warns. A **NIPS**, a network intrusion prevention system (IPS for short), can also act. [[nids]] only gets copies of traffic, so it cannot drop a packet itself. In **prevention mode** it tells [[sw]] to close a port, or adds a block rule at the top of [[fw]]'s list, so the block becomes rule 1.
 
+        :::guided
         1. Turn on **Prevention mode** in [[nids]]'s Detection section.
         2. Press **Replay the MAC flood**.
         3. Press **Replay the 2 a.m. backup** again.
+        :::
+        :::objective
+        Put [[nids]] in prevention mode. Then test it on the MAC flood and on the 2 a.m. backup.
+        :::
 
         Watch what the sensor does to each one. In the MAC flood, [[mal]] sends [[sw]] frames from many made-up MAC addresses. The switch keeps an **address table** of which MAC is on which port. When the table fills up, the switch forgets the real devices and sends their frames out every port, so the laptop sees everyone's traffic.
       `,
@@ -469,14 +509,24 @@ export const logsLab: LabDef = {
       body: md`
         On their own, a blocked packet, a **port scan** (one address trying many ports), and a few failed sign-ins each look minor. The SIEM noticed all three came from one address, \`${SCANNER}\`, within twenty minutes, and opened a single **incident**. Tying lines together like this is called **correlation**.
 
+        :::guided
         Open incident **${INCIDENT}** on [[siem]]: filter the Logs tab to the SIEM server, search for \`${INCIDENT}\`, and click the \`INCIDENT ${INCIDENT}\` line. Read its three parts.
+        :::
+        :::objective
+        Find incident **${INCIDENT}** on [[siem]], open it, and read its three parts.
+        :::
 
         Then **triage** it, which means sorting it by how serious it is:
 
         - **Verdict**: is it a real attack or a false alarm?
         - **Action**: **escalate** it, which hands it to the incident response team to act on, or **close** it, which means no more work is needed.
 
+        :::guided
         The **Verdict** and **Action** buttons are at the bottom of the line's details. Pick one of each, then press **Save triage**.
+        :::
+        :::objective
+        Decide both for incident ${INCIDENT}, and save your triage.
+        :::
       `,
       open: 'logs',
       focus: ['siem', 'files', 'fw'],
@@ -534,10 +584,15 @@ export const logsLab: LabDef = {
       body: md`
         There is still too much to read by hand. An **AI** model helps: it gives every event a score from 0.00 to 1.00 for how sure it is that the event is an attack. You set the **threshold**. Any event scored at or above it becomes an alert.
 
+        :::guided
         1. Press **Score the night's events**. The scores appear in [[siem]]'s inspector.
         2. Drag the threshold slider to **1.00** and watch the two counters: real attacks caught, and false alerts.
         3. Drag it to **0.00** and watch again.
         4. Set a threshold that catches all three real attacks in the score table with at most one false alert. The table holds a sample of the night's events.
+        :::
+        :::objective
+        Have the AI score the night's events. Try both ends first, 1.00 and 0.00, and see how many real attacks are caught and how many false alerts you get. Then find a threshold where all three real attacks in the score table become alerts, with no more than one false alert. The table holds a sample of the night's events.
+        :::
       `,
       open: { inspect: 'siem' },
       focus: ['siem'],
@@ -604,12 +659,35 @@ export const logsLab: LabDef = {
       id: 'ioc-hunt',
       title: 'IoC hunt',
       body: md`
-        An **indicator of compromise**, or IoC, is a clue an attack leaves in the logs. Clear your filters. For each IoC below, type the word shown into the Logs search box, then open one matching line.
+        An **indicator of compromise**, or IoC, is a clue an attack leaves in the logs.
+        :::guided
+        Clear your filters. For each IoC below, type the word shown into the Logs search box, then open one matching line.
+        :::
+        :::objective
+        For each IoC below, find one log line that shows it, and open it.
+        :::
 
-        1. A connection to a **known malicious IP**. Search \`threat-feed\`. A **threat feed** is a shared list of bad addresses, and [[fw]] tags any match. This one is \`known-c2\`, a command-and-control server that sends orders to computers an attacker controls. No rule blocks that address, so the connection went through.
-        2. An **unauthorized scan**, one outside address trying many ports in a row. Search \`port-scan\`.
-        3. Pings to the **broadcast address**, which reaches every device on the network. Search \`${BROADCAST}\`. These came from the address that scanned the utility, testing for a **smurf attack**. In that attack the pings carry a victim's address as the sender, so every device that answers floods the victim. Rule 5 on [[fw]] blocked them. Ping uses the **ICMP** protocol, and the log calls each ping an \`echo-request\`.
-        4. **SSH** on port **443**, the usual port for HTTPS, secure web traffic. Search \`app=ssh\`.
+        1. A connection to a **known malicious IP**.
+        :::guided
+        Search \`threat-feed\`.
+        :::
+        A **threat feed** is a shared list of bad addresses, and [[fw]] tags any match. This one is \`known-c2\`, a command-and-control server that sends orders to computers an attacker controls. No rule blocks that address, so the connection went through.
+        2. An **unauthorized scan**, one outside address trying many ports in a row.
+        :::guided
+        Search \`port-scan\`.
+        :::
+        3. Pings to the **broadcast address**, which reaches every device on the network.
+        :::guided
+        Search \`${BROADCAST}\`.
+        :::
+        :::objective
+        On this network, it's \`${BROADCAST}\`.
+        :::
+        These came from the address that scanned the utility, testing for a **smurf attack**. In that attack the pings carry a victim's address as the sender, so every device that answers floods the victim. Rule 5 on [[fw]] blocked them. Ping uses the **ICMP** protocol, and the log calls each ping an \`echo-request\`.
+        4. **SSH** on port **443**, the usual port for HTTPS, secure web traffic.
+        :::guided
+        Search \`app=ssh\`.
+        :::
 
         The first and fourth clues come from [[pc2]], which points to malware on Raj's PC. Signatures have a rule for the first three. For the fourth, [[fw]] labels the program \`app=ssh\`, but rule 3, which lets anything out to port 443, only checks the port.
       `,

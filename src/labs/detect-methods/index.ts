@@ -121,7 +121,12 @@ export const detectMethodsLab: LabDef = {
 
         Your company's [[bench]] replays a recorded day through a detection method and scores it. You will test methods there before you spend any client's money.
 
+        :::guided
         Click each client's network on the map and read its notes. Then click [[bench]].
+        :::
+        :::objective
+        Read the notes on each client's network, and find out what the [[bench]] can do.
+        :::
       `,
       focus: ['sc-net', 'rb-net', 'cd-net', BENCH],
       goals: [
@@ -163,7 +168,13 @@ export const detectMethodsLab: LabDef = {
 
         StreamCo's sensor sees about 900,000 connections a minute. The [[bench]] has StreamCo's recording from Nov 12, a day with three attacks in it.
 
-        In the bench card, press **Run signature on Nov 12**. Read the result: which attacks it caught and how fast, how many **false alarms** it raised (alerts with no attack behind them), and what it costs. An attack tagged **new attack** is one nobody had seen before.
+        :::guided
+        In the bench card, press **Run signature on Nov 12**.
+        :::
+        :::objective
+        Test signature detection on StreamCo's Nov 12 recording.
+        :::
+        Read the result: which attacks it caught and how fast, how many **false alarms** it raised (alerts with no attack behind them), and what it costs. An attack tagged **new attack** is one nobody had seen before.
       `,
       open: 'tools',
       focus: [BENCH, 'sc-net'],
@@ -206,8 +217,13 @@ export const detectMethodsLab: LabDef = {
 
         A signature database only knows the attacks someone has already found and described, so it needs regular **updates**.
 
+        :::guided
         1. In the [[bench]], press **Install the October 2026 update**.
         2. Run signature detection again. A table of your runs appears under the result. Compare the September and October rows.
+        :::
+        :::objective
+        Bring the [[bench]]'s signature database up to October 2026, and test StreamCo's day again. Compare what the September and October databases catch.
+        :::
       `,
       open: 'tools',
       focus: [BENCH],
@@ -253,8 +269,13 @@ export const detectMethodsLab: LabDef = {
 
         The [[bench]] has two older recordings of Riverbend's plant, from Sep 14 and Nov 9.
 
+        :::guided
         1. Under **Record a baseline from**, press **Sep 14**.
         2. Press **Run anomaly on Nov 12**. (The tolerance is set to ±25%.)
+        :::
+        :::objective
+        Teach anomaly detection what normal looks like at the plant, using the Sep 14 recording. Then test it on the plant's Nov 12 day. (The tolerance is set to ±25%.)
+        :::
       `,
       setup: (sim) => anomalyOn(sim, PLANT),
       open: 'tools',
@@ -298,9 +319,14 @@ export const detectMethodsLab: LabDef = {
       body: md`
         A coworker says the **Nov 9** recording is newer, so it should make a better baseline. Try it.
 
+        :::guided
         1. In the [[bench]], record a baseline from **Nov 9**.
         2. Run anomaly detection, and compare the result with your Sep 14 run. (Only runs made in this step count.)
         3. Record the **Sep 14** baseline again, so the plant is left with a clean one.
+        :::
+        :::objective
+        Run anomaly detection at the plant with a Nov 9 baseline, and compare the result with your Sep 14 run. (Only runs made in this step count.) When you're done, leave the plant with its clean Sep 14 baseline.
+        :::
       `,
       setup: (sim) => anomalyOn(sim, PLANT),
       open: 'tools',
@@ -345,11 +371,16 @@ export const detectMethodsLab: LabDef = {
       body: md`
         Anomaly detection worked well at the plant. Now try it on StreamCo.
 
+        :::guided
         1. In the [[bench]], choose **Anomaly**.
         2. Record a baseline from **Nov 5**, a clean day.
         3. Keep the tolerance at ±25% and run it.
         4. Compare the new row in the table with your signature runs: what each caught, false alarms, and cost.
         5. Click a row to see that run's result again, with how long each catch took.
+        :::
+        :::objective
+        Test anomaly detection on StreamCo, with a baseline from **Nov 5**, a clean day, and the tolerance at ±25%. Then compare it with your signature runs: what each caught, false alarms, cost, and how long each catch took.
+        :::
 
         The cost pays for the computers that run the method. On this bench (real tools vary), comparing StreamCo's huge traffic with a baseline takes far more computing power than matching signatures.
       `,
@@ -407,9 +438,14 @@ export const detectMethodsLab: LabDef = {
 
         The **Analyst queue** in the bench card shows your newest StreamCo run. After five false alarms in a row, the analyst stopped reading and closed every later alert unread. This is **alert fatigue**. (The bench gives the whole day to one analyst, to keep it simple.)
 
+        :::guided
         1. In the [[bench]] queue, click the 14:20 **Content library** alert marked **closed unread**.
         2. Change the tolerance and run again until the analyst finds the stolen shows. Their hour was +150%, so compare each tolerance with that number. A wider tolerance also raises fewer false alarms.
         3. Then try ±200%.
+        :::
+        :::objective
+        Find the real alert that the analyst closed unread. Then change the tolerance until the analyst finds the stolen shows. Traffic in the hour they were stolen was +150%, and a wider tolerance raises fewer false alarms. Last, go wide enough that the bench misses the stolen shows completely.
+        :::
       `,
       setup: fatigueRun,
       open: 'tools',
@@ -473,9 +509,14 @@ export const detectMethodsLab: LabDef = {
       body: md`
         County 911 must not miss an attack. **Ransomware**, harmful software (**malware**) that locks a computer's files until someone pays, could lock the dispatch server and delay police, fire, and ambulances. **Hybrid detection** runs signature and anomaly detection together.
 
+        :::guided
         1. In the [[bench]], run **Signature** on Nov 12.
         2. Choose **Anomaly**, record a baseline from **Nov 4** (a clean day), and run.
         3. Choose **Hybrid** and run. Compare the three rows in the table.
+        :::
+        :::objective
+        Test all three methods on County 911's Nov 12 recording. For anomaly detection, use a baseline from **Nov 4** (a clean day). Then compare the three runs.
+        :::
       `,
       open: 'tools',
       focus: [BENCH, 'cd-net'],
@@ -515,9 +556,14 @@ export const detectMethodsLab: LabDef = {
       body: md`
         An attacker who knows about a signature can change the detail it looks for. LockDown's signature matches its file's hash. Changing a few bytes and **repacking** the file (wrapping the same program in a new package, a bit like zipping it again) gives it a new hash, and the program still does the same thing.
 
+        :::guided
         1. Press **Load the day with LockDown repacked**, below.
         2. In the [[bench]], run **Signature** on it.
         3. Run **Anomaly** or **Hybrid** on it. In the result, read the line under LockDown: when it was caught, and what the **Dispatcher console** was doing. (Port 445 is how computers open each other's shared files.)
+        :::
+        :::objective
+        Load County 911's Nov 12 day with LockDown repacked. See if signature detection still catches it. Then catch it with a method that uses anomaly detection, and find out when it was caught and what the **Dispatcher console** was doing then. (Port 445 is how computers open each other's shared files.)
+        :::
       `,
       setup: (sim) => baselineFrom(sim, DISPATCH, DISPATCH_BASE),
       actions: [renameFile],
@@ -586,7 +632,14 @@ export const detectMethodsLab: LabDef = {
       id: 'recommend',
       title: 'Recommend a plan',
       body: md`
-        Time to choose. Click [[bench]] to find the **Detection plan** card at the top of the Toolkit, and pick one method for each client. The total has to fit the $5,400 budget.
+        Time to choose.
+        :::guided
+        Click [[bench]] to find the **Detection plan** card at the top of the Toolkit, and pick one method for each client.
+        :::
+        :::objective
+        Pick one detection method for each client.
+        :::
+        The total has to fit the $5,400 budget.
 
         For each network, think about how much traffic it has, how steady it is, and how bad a miss would be. No plan in the budget catches every attack. The bench card below has every run you made.
 
