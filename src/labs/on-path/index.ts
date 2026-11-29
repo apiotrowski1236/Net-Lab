@@ -224,11 +224,11 @@ export const onPathLab: LabDef = {
         The radio still reaches every device. But each device's frames, both to it and from it, are locked with that device's own key. The other devices can't read them. Only the MAC addresses on the outside stay readable, so the frame can be delivered. (The map still labels each packet with what is inside, so you can follow it. The other devices get only the locked frame.)
 
         Mallory's capture is still on, and her list starts over in this step.
-
         :::guided
         Press **Alice signs in**. Then open one of the dark **WPA2** packets in the Capture tab.
         :::
         :::objective
+
         Find out what Mallory's sniffer can read now when Alice signs in.
         :::
       `,
@@ -335,8 +335,8 @@ export const onPathLab: LabDef = {
         :::
         :::objective
         Send both forged claims from [[mallory]]'s laptop.
-        :::
 
+        :::
         Forged packets show in red on the map. (Real networks don't color them. The simulator does, so you can follow them.)
       `,
       focus: ['alice', 'router', 'mallory'],
@@ -365,11 +365,11 @@ export const onPathLab: LabDef = {
       title: 'Something breaks',
       body: md`
         Both ARP tables now point at Mallory.
-
         :::guided
         Press **Alice signs in** and follow her packets.
         :::
         :::objective
+
         Have Alice sign in again, and find out how far her login gets.
         :::
 

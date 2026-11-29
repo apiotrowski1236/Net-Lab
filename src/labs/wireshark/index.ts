@@ -105,11 +105,11 @@ export const wiresharkLab: LabDef = {
         Capturing other people's traffic without permission breaks school rules and the law.
 
         Your teacher asked you to install Wireshark before class.
-
         :::guided
         Open it, then open its **About** window: **Help > About Wireshark** on Windows, or **Wireshark > About Wireshark** on a Mac.
         :::
         :::objective
+
         Open Wireshark, and find out which version you have.
         :::
 
@@ -546,8 +546,8 @@ export const wiresharkLab: LabDef = {
         :::
         :::objective
         In the same capture, find the handshake for your connection to port 80. The filter \`tcp.port == 80\` shows only that port's packets.
-        :::
 
+        :::
         Wireshark writes the ports in Info with an arrow: **52114 → 80** means from port 52114 to port 80. Copy each packet's summary, the way you did in the last step.
       `,
       demos: [
@@ -732,8 +732,8 @@ export const wiresharkLab: LabDef = {
         :::
         :::objective
         Look inside a few of the others.
-        :::
 
+        :::
         Many are sent to every device (**broadcast**) or to a group of devices (**multicast**). This list can also hold some of your own packets: **IPv6** ones, with long addresses and colons, because \`ip.addr\` only matches addresses with dots.
 
         None of them is a classmate's web page. Your Wi-Fi card keeps only packets for your computer, for everyone, or for a group, and drops the rest. On most school networks, each device's Wi-Fi traffic is also locked with its own key.
@@ -795,11 +795,11 @@ export const wiresharkLab: LabDef = {
         You captured your own traffic and read real packets: DNS, HTTP, TCP, and TLS.
 
         Your capture also holds other devices' broadcasts, so don't keep it.
-
         :::guided
         When you finish the lab (and any optional extra challenge), quit Wireshark: **File > Quit** on Windows, **Wireshark > Quit Wireshark** on a Mac. When it asks whether to save, choose **Quit without Saving**.
         :::
         :::objective
+
         When you finish the lab and any optional extra challenge, quit Wireshark without saving the capture.
         :::
       `,

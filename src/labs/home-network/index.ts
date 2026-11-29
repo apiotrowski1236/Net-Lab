@@ -478,16 +478,16 @@ export const homeNetworkLab: LabDef = {
         :::
         :::objective
         Send the homework from [[laptop]] to [[printer]].
-        :::
 
+        :::
         Watch the laptop's packets go over the Wi-Fi to [[wifi]], then down the cable to [[printer]]. Print packets are marked PRINT. The laptop first asks who the printer is; step 6 explains that part.
 
         The **Capture** tab lists every packet the laptop sends or receives.
-
         :::guided
         Click a print packet to open it, and find:
         :::
         :::objective
+
         Find these lines in one of the print packets:
         :::
 
@@ -711,16 +711,16 @@ export const homeNetworkLab: LabDef = {
         :::
         :::objective
         Test it with a packet from the internet.
-        :::
 
+        :::
         [[stranger]], out on the internet, sends a packet to the home's public address. Nobody in the home asked for it, so the router's list has no line for it. The router **drops** it: it throws the packet away.
 
         The router writes what it did in its **log**, a list of events with the time of each.
-
         :::guided
         Open the **Logs** tab and click the line about the dropped packet.
         :::
         :::objective
+
         Find the router's record of what it did with that packet.
         :::
 

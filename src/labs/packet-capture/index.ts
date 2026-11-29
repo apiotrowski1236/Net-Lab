@@ -289,8 +289,8 @@ export const packetCaptureLab: LabDef = {
         :::
         :::objective
         Before you capture anything, look inside [[laptop]] and [[dns]].
-        :::
 
+        :::
         Out on the internet are five servers. One of them, [[dns]], turns names like school.example into addresses. Later you'll see why that matters. (The number after the slash in an address, like /24, says which addresses share its network. You won't need it in this lab.)
       `,
       focus: ['laptop', 'dns'],
@@ -715,11 +715,11 @@ export const packetCaptureLab: LabDef = {
         :::
 
         A filter only hides packets. The capture still remembers the entire list. Clear the filter to see them all again.
-
         :::guided
         (If your list is empty, press **Start**, then **Leave the laptop alone for a minute**.)
         :::
         :::objective
+
         (If your list is empty, capture another quiet minute first.)
         :::
       `,
@@ -763,11 +763,11 @@ export const packetCaptureLab: LabDef = {
         - \`||\` means "or": \`dns || http\` shows both kinds.
 
         [[chat]] is at 198.51.100.140.
-
         :::guided
         Filter for every packet to or from it. Then replace that filter with one that shows everything except ARP.
         :::
         :::objective
+
         Write a filter that shows only the chat service's packets. Then write one that hides every ARP packet and nothing else.
         :::
       `,

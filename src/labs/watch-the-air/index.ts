@@ -224,7 +224,14 @@ export const watchTheAirLab: LabDef = {
 
         Now you **keep watch**. Tonight, people report strange things on the Wi-Fi. Check each report, collect evidence, and choose alarms that catch the next problem. (The map shows a few of the gym's phones and laptops, not all of them.)
 
-        Start with what belongs here. Click [[wap]] and find **Approved access points**. This list is an **inventory**: every access point the shelter put up, with its name, its radio address (the **BSSID**), its channel, and where it hangs.
+        Start with what belongs here.
+        :::guided
+        Click [[wap]] and find **Approved access points**.
+        :::
+        :::objective
+        Find the shelter's list of approved access points on [[wap]].
+        :::
+        This list is an **inventory**: every access point the shelter put up, with its name, its radio address (the **BSSID**), its channel, and where it hangs.
 
         > Everything in this lab happens inside a simulation. Setting up a fake access point or a jammer outside a lab like this one is illegal. The radio model is simple: the signal fades with distance, and walls don't block it.
       `,
@@ -252,15 +259,28 @@ export const watchTheAirLab: LabDef = {
       body: md`
         A volunteer says a new network showed up on her phone last night. **Sweep the air**: scan from the [[desk]] and check every network against the approved list.
 
+        :::guided
         1. In the Wi-Fi scanner, press **Scan from Volunteer desk**.
         2. Compare each network's BSSID with the list on [[wap]]. Mark it **On the list** or **Not on it**. The scanner won't decide for you.
+        :::
+        :::objective
+        Find the network that isn't on the approved list. The scanner won't decide for you: mark each network yourself.
+        :::
 
         A network that isn't on the list could be a **rogue access point**: a box someone plugged into the shelter's wired network. Anyone can join an open box without a password. (The map shows the box on its wall jack, Hallway jack, because this is a simulation. On a real network you only have the scan and the switch log.)
 
+        :::guided
         3. Open the **Logs** tab and choose [[lansw]]. Click the **MAC_NEW** line for the box's port, then press **Cite this line as evidence**.
            - A **LINK** line only says a port came up. It doesn't say what was plugged in, so it doesn't count.
            - A **MAC_NEW** line names a new device and its port. On the wire, a device's address is called its **MAC**. In this lab the box's MAC matches its BSSID.
         4. Click [[lansw]], press **Edit** on that port, then press **Shut port down**. It takes effect at once, so you don't need to press Save.
+        :::
+        :::objective
+        Find the line in the [[lansw]] log that proves which port the box is plugged into, and cite it as evidence. Then shut that port.
+
+        - A **LINK** line only says a port came up. It doesn't say what was plugged in, so it doesn't count.
+        - A **MAC_NEW** line names a new device and its port. On the wire, a device's address is called its **MAC**. In this lab the box's MAC matches its BSSID.
+        :::
       `,
       setup: seedRogue,
       focus: ['desk', 'rogue', 'lansw'],
@@ -313,8 +333,13 @@ export const watchTheAirLab: LabDef = {
       body: md`
         A volunteer unplugged the box and locked it in the office. A few minutes later, a new network appears: **${LOOKALIKE}**. The real one is **${SSID}**, with a dash. This one has an underscore and is open. A network made to look like yours is an **evil twin**. The map calls it Lookalike radio.
 
+        :::guided
         1. Scan from the [[desk]] again and mark the new network.
         2. Press **The radio copies the name and the security**. The copy now has the exact name and WPA3, and its stronger radio is louder in parts of the gym. Read the lines under the button. Scan again to see the copy.
+        :::
+        :::objective
+        Mark the new network. Then let the radio copy the real network's exact name and WPA3, and find out which devices move to the copy. Its stronger radio is louder in parts of the gym.
+        :::
 
         How a device decides:
 
@@ -366,10 +391,15 @@ export const watchTheAirLab: LabDef = {
       body: md`
         The scan tells you the copy is out there, but not where. **Triangulation** finds it. A signal reading tells you how far away the radio is, but not which way. So the radio is somewhere on a circle around the spot you measured from. Two circles usually cross at two points, and a third circle picks one of them.
 
+        :::guided
         1. In the Toolkit, find **Signal triangulation**. Two networks are now named ${SSID}. Choose the one whose BSSID is not on the approved list.
         2. Measure it from all three spots. The map draws a circle for each reading.
         3. When the card names the place where the circles meet, press **Unplug the radio**.
         4. The copy's server kept Mr. Okafor's login, so it has to change. Press **Give Mr. Okafor a new login and save the profile**.
+        :::
+        :::objective
+        Find where the copy is hiding, and take it off the air. Two networks are now named ${SSID}. Measure the one whose BSSID is not on the approved list, from three spots. The copy's server kept Mr. Okafor's login, so it has to change, and his phone needs a saved profile.
+        :::
 
         (The map already shows the radio because this is a simulation. In a real building you only have the readings. The card also knows how loud the copy is. A real tool has to guess, so its answer is rougher.)
       `,
@@ -411,7 +441,14 @@ export const watchTheAirLab: LabDef = {
       body: md`
         The shelter director asks what happened to Mr. Okafor, and how you know. Your answer needs **evidence**: log lines that show it.
 
-        The [[wap]] logs what it hears in the air. Open the **Logs** tab and choose **Shelter Wi-Fi** in the device list. Cite the two lines that tell the story:
+        The [[wap]] logs what it hears in the air.
+        :::guided
+        Open the **Logs** tab and choose **Shelter Wi-Fi** in the device list.
+        :::
+        :::objective
+        Search its log.
+        :::
+        Cite the two lines that tell the story:
 
         1. Mr. Okafor's phone left the real network.
         2. His phone was seen talking to a radio that isn't on the approved list.
@@ -459,9 +496,14 @@ export const watchTheAirLab: LabDef = {
 
         **Noise** is radio energy on a channel that isn't a Wi-Fi message, like the hiss on a car radio between stations. A quiet channel reads about 5 on a scale of 0 to 100. A **jammer** is a radio that fills a channel with noise, so other radios can't be heard.
 
+        :::guided
         1. Click [[lansw]] and check the state of port 1, where the access point is plugged in.
         2. Scan from the [[desk]] and read the noise on each channel.
         3. Open the **Logs** tab and click the newest noise line from Shelter Wi-Fi.
+        :::
+        :::objective
+        Find three pieces of evidence. Is port 1 on [[lansw]], where the access point is plugged in, up? How much noise does the [[desk]] hear on each channel? What does the newest noise line in the [[wap]] log say?
+        :::
 
         (The scan can still list Shelter-WiFi, because a scanner only needs to hear the access point sometimes. Staying connected needs most messages to get through.)
       `,
@@ -503,9 +545,14 @@ export const watchTheAirLab: LabDef = {
 
         Twenty minutes later, movie night starts, and many families get online at once. Someone at the desk asks, "It's slow again. Is the jammer back?"
 
+        :::guided
         1. Press **Movie night starts**.
         2. Scan from the [[desk]] and read the noise.
         3. Open the newest noise line from Shelter Wi-Fi in the Logs tab. It is a notice, so make sure **Warnings and alerts only** is off. Compare it with the line from the jamming.
+        :::
+        :::objective
+        Start movie night. Then check the noise the [[desk]] hears and the newest noise line in the [[wap]] log (it is a notice, not a warning). Compare both with what you found during the jamming.
+        :::
 
         (Real Wi-Fi tools show a crowd as a busy channel, not as noise. This lab shows a crowd and a jammer on one noise scale to keep it simple.)
       `,
@@ -558,10 +605,15 @@ export const watchTheAirLab: LabDef = {
 
         An alarm that rings when nothing is wrong is a **false alarm**, also called a false positive. An attack that raises no alarm is a **miss**.
 
+        :::guided
         1. In **Wireless alarms**, turn on all four rules.
         2. Press **Replay the last 14 days** and read the results.
         3. Pick a noise alarm level that catches the jammer (88) but stays quiet on movie nights (up to 17). Replay again. Other false alarms can stay. The question below asks about them.
         4. Open one of the alert lines in the Logs tab.
+        :::
+        :::objective
+        Test all four alarm rules on the last 14 days. Tune the noise alarm so it catches the jammer (88) but stays quiet on movie nights (up to 17). Other false alarms can stay. The question below asks about them. Then read one of the alerts in the log.
+        :::
       `,
       setup: setupAfterTwin,
       focus: ['wap'],

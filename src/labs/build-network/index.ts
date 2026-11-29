@@ -109,8 +109,8 @@ export const buildNetworkLab: LabDef = {
         :::
         :::objective
         Find out how [[alice]]'s ports differ from [[office]]'s.
-        :::
 
+        :::
         A computer's port is often named **eth0**, short for its first Ethernet port. Router and switch ports are numbered. Their panels also list a MAC address and an ARP table. Step 4 explains both.
 
         On a home network, the Wi-Fi router usually hands out addresses on its own. Here you'll type them yourself.
@@ -337,11 +337,11 @@ export const buildNetworkLab: LabDef = {
         :::
 
         A router keeps a **routing table**: a list of the networks it knows, and where to send packets for each one.
-
         :::guided
         Scroll down in the router's Inspect panel to find it.
         :::
         :::objective
+
         Find the one on [[office]].
         :::
       `,
@@ -657,8 +657,8 @@ export const buildNetworkLab: LabDef = {
         :::
         :::objective
         Test the website on [[ben]]'s computer before and after each fix. Each test tells you what is still broken.
-        :::
 
+        :::
         Fix every problem until Ben can load the website.
       `,
       setup: (sim) => {
