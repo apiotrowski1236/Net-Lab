@@ -104,7 +104,14 @@ export const buildNetworkLab: LabDef = {
 
         Your job: get Alice's browser to load the page on the web server. You will plug in the cables, give each device an address, and teach the routers the way.
 
-        Click [[alice]], then [[office]]. Compare their ports. A computer's port is often named **eth0**, short for its first Ethernet port. Router and switch ports are numbered. Their panels also list a MAC address and an ARP table. Step 4 explains both.
+        :::guided
+        Click [[alice]], then [[office]]. Compare their ports.
+        :::
+        :::objective
+        Find out how [[alice]]'s ports differ from [[office]]'s.
+
+        :::
+        A computer's port is often named **eth0**, short for its first Ethernet port. Router and switch ports are numbered. Their panels also list a MAC address and an ARP table. Step 4 explains both.
 
         On a home network, the Wi-Fi router usually hands out addresses on its own. Here you'll type them yourself.
       `,
@@ -146,11 +153,16 @@ export const buildNetworkLab: LabDef = {
       body: md`
         Networks are built in **layers**. Each layer does one job and relies on the layer below it. The bottom one is the **physical layer**: cables, radio signals, and the ports they plug into. Nothing else works until it does.
 
+        :::guided
         1. On the map, drag from [[alice]] to [[sw]] and let go. That plugs in a cable.
         2. Do the same for [[ben]].
         3. Press **Alice pings Ben**.
 
         If dragging is hard on your screen, the **Cables** card in the Toolkit tab plugs in the same cables.
+        :::
+        :::objective
+        Connect [[alice]] and [[ben]] to [[sw]] with cables. Then see whether Alice can ping Ben.
+        :::
 
         A **ping** is a tiny message that asks "Are you there?" If the other device answers, the path between them works in both directions. The result shows under the button. If the ping stops on the way, a red tag on the map shows where.
       `,
@@ -195,9 +207,14 @@ export const buildNetworkLab: LabDef = {
 
         The \`/24\` is the **prefix length**. It counts how many **bits** (binary digits, each 0 or 1) belong to the network part. Each of the four numbers is 8 bits, and 3 numbers × 8 bits = 24 bits. So \`/24\` means the first three numbers are the network part. The whole network is written \`192.168.10.0/24\`.
 
+        :::guided
         1. Click [[alice]]. In the Inspect tab, type \`192.168.10.11/24\` as her IP address and save it.
         2. Give [[ben]] a different address on the same network, like \`192.168.10.12/24\`.
         3. In the Toolkit tab, use the **Ping** tool to ping Ben's address from Alice. A ping goes to one device, so type only its address, with no slash.
+        :::
+        :::objective
+        Give [[alice]] the address \`192.168.10.11/24\`, and give [[ben]] a different address on the same network. Then ping Ben from Alice. A ping goes to one device, so use only its address, with no slash.
+        :::
 
         Watch the map. A packet labeled ARP goes out before the ping, and tags about MAC addresses appear. The next step explains both. Packets take a few seconds to cross the map. The speed buttons above the map (\`1×\`, \`2×\`, \`4×\`) make them faster.
       `,
@@ -244,8 +261,13 @@ export const buildNetworkLab: LabDef = {
 
         The computers and the switch have forgotten what they learned in the last step.
 
+        :::guided
         1. Press **Alice pings Ben**. Watch which switch port each packet comes in on.
         2. After Alice gets her reply, click [[sw]] and read its **MAC address table**.
+        :::
+        :::objective
+        Have Alice ping Ben again, and watch which switch port each packet comes in on. Once she has her reply, read what [[sw]] wrote in its **MAC address table**.
+        :::
       `,
       setup: (sim) => {
         officeLan(sim);
@@ -305,11 +327,23 @@ export const buildNetworkLab: LabDef = {
 
         A router has a separate address on each network it connects to. Each port is its own door onto one network.
 
+        :::guided
         1. Plug a port of [[office]] into [[sw]].
         2. Click [[office]]. Give the port you plugged in an address on the office network. Routers often take the first one: \`192.168.10.1/24\`.
         3. Ping the router's address from Alice.
+        :::
+        :::objective
+        Connect a port of [[office]] to [[sw]], and give that port an address on the office network. Routers often take the first one, \`192.168.10.1/24\`. Then check that Alice can reach the router.
+        :::
 
-        A router keeps a **routing table**: a list of the networks it knows, and where to send packets for each one. Scroll down in the router's Inspect panel to find it.
+        A router keeps a **routing table**: a list of the networks it knows, and where to send packets for each one.
+        :::guided
+        Scroll down in the router's Inspect panel to find it.
+        :::
+        :::objective
+
+        Find the one on [[office]].
+        :::
       `,
       setup: officeLan,
       focus: ['office', 'sw'],
@@ -352,9 +386,14 @@ export const buildNetworkLab: LabDef = {
 
         A computer hands everything that isn't on its own network to one router: its **default gateway**. The gateway has to be on the computer's own network, so the computer can reach it directly.
 
+        :::guided
         1. Click [[alice]]. Set her default gateway to the office router's address on her network. A gateway is one address, with no slash.
         2. Do the same for [[ben]].
         3. Press **Alice opens the website**. The page won't load yet. The web server, \`203.0.113.80\`, is on a network you'll build in the next step, \`203.0.113.0/24\`. Watch how far the request gets.
+        :::
+        :::objective
+        Point the default gateways of [[alice]] and [[ben]] at the office router's address on their network: one address, with no slash. Then have Alice open the website, and find out how far her request gets. It can't load yet: you'll build the web server's network in the next step.
+        :::
 
         A router that has nowhere to send a packet **drops** it: it throws the packet away. Alice's browser waits a while, then shows **No connection**. (The simulation skips two things: a real browser sets up a connection first, and a real router usually sends back an error.)
 
@@ -398,10 +437,15 @@ export const buildNetworkLab: LabDef = {
       body: md`
         The web server sits in a data center on its own network, \`203.0.113.0/24\`. Build that side the same way you built the office.
 
+        :::guided
         1. Plug [[web]] into a port of [[dc]].
         2. Give that router port \`203.0.113.1/24\`.
         3. Give [[web]] its address, \`203.0.113.80/24\`. Set its default gateway to the data center router.
         4. In the Ping tool, set **From** to the web server. Ping the data center router.
+        :::
+        :::objective
+        Connect [[web]] to [[dc]]. Give that router port \`203.0.113.1/24\`, and give [[web]] \`203.0.113.80/24\`, with the data center router as its default gateway. Then check that the web server can reach the router.
+        :::
 
         You typed Alice's address by hand to see how addressing works. Most laptops are handed an address automatically when they join a network. A server keeps one **static address**, so other computers can always find it.
       `,
@@ -454,9 +498,14 @@ export const buildNetworkLab: LabDef = {
       body: md`
         The two routers need a cable between them. That cable is a tiny network of its own, with only two devices on it: one port from each router.
 
+        :::guided
         1. Plug the free port of [[office]] into the free port of [[dc]].
         2. Give both ends addresses on one network. Use \`10.0.0.1/24\` for the office router and \`10.0.0.2/24\` for the data center router. In each router's Addresses table, use the port whose **Cable goes to** names the other router.
         3. Ping \`10.0.0.2\` from the office router.
+        :::
+        :::objective
+        Connect [[office]] and [[dc]] with a cable. Give its two ends \`10.0.0.1/24\` on the office router and \`10.0.0.2/24\` on the data center router. Then check that the office router can reach \`10.0.0.2\`.
+        :::
 
         Any network that nobody else uses works for this cable. Real networks often give a link like this a network with room for only a few addresses, such as \`/30\`, since only two devices sit on it.
       `,
@@ -509,8 +558,13 @@ export const buildNetworkLab: LabDef = {
 
         The two routers share one network: \`10.0.0.0/24\`, on the cable between them. So the next hop is the data center router's address on that network.
 
+        :::guided
         1. Click [[office]]. Below its routing table, add a route to \`203.0.113.0/24\` with that next hop.
         2. Press **Alice opens the website** and follow the request, and then the reply.
+        :::
+        :::objective
+        On [[office]], add a static route that sends packets for \`203.0.113.0/24\` to that next hop. Then have Alice open the website, and follow the request and the reply.
+        :::
       `,
       setup: routerLink,
       focus: ['office', 'dc', 'web'],
@@ -553,9 +607,14 @@ export const buildNetworkLab: LabDef = {
       body: md`
         Every request needs a reply, and the reply makes its own trip back. Basic routers like these don't remember where a packet came from. Each router looks up every packet's destination on its own.
 
+        :::guided
         1. Click [[dc]]. Add a route back to the office network, \`192.168.10.0/24\`. For the next hop, use the office router's address on the network the two routers share.
         2. Press **Alice opens the website**.
         3. Press **Ben opens the website**.
+        :::
+        :::objective
+        On [[dc]], add a route back to the office network, \`192.168.10.0/24\`, through the office router's address on the network the two routers share. Then get the page to load for Alice and for Ben.
+        :::
       `,
       setup: forwardRoute,
       focus: ['dc', 'office'],
@@ -593,7 +652,14 @@ export const buildNetworkLab: LabDef = {
         2. **Address**: Is his IP address on the office network?
         3. **Gateway**: Does his gateway point to the office router?
 
-        Press **Ben opens the website** before and after each fix. The result under the button tells you what is still broken. Fix every problem until Ben can load the website.
+        :::guided
+        Press **Ben opens the website** before and after each fix. The result under the button tells you what is still broken.
+        :::
+        :::objective
+        Test the website on [[ben]]'s computer before and after each fix. Each test tells you what is still broken.
+
+        :::
+        Fix every problem until Ben can load the website.
       `,
       setup: (sim) => {
         returnRoute(sim);

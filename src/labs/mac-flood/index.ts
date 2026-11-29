@@ -150,7 +150,12 @@ export const macFloodLab: LabDef = {
 
         A switch keeps a **MAC address table**, a list of which port leads to each MAC address. When a frame comes in, the switch looks up the frame's To MAC and sends the frame out that one port. Only the device it's addressed to gets it.
 
+        :::guided
         Click [[sw]] on the map and find its MAC address table. Then click [[mallory]].
+        :::
+        :::objective
+        Find the MAC address table inside [[sw]]. Then look inside [[mallory]]'s laptop.
+        :::
 
         > Everything in this lab happens inside a simulation. Flooding a switch or faking a MAC address on a real network without permission is illegal.
       `,
@@ -181,13 +186,21 @@ export const macFloodLab: LabDef = {
       body: md`
         You play Mallory for the next few steps.
 
+        :::guided
         Press **Mallory plugs into the lobby jack**. Her laptop connects to port 7 of [[sw]].
 
         Open the **Toolkit** and turn on **Packet capture** for Mallory. It copies every frame that reaches her network card.
 
         Press **2×** above the map to speed up the packets.
 
-        Then press **Ms. Ortiz sends attendance**. Her PC sends third period's absences to the [[records]]. Her PC has forgotten the server's MAC address, so first it asks for it with an **ARP request**. That is a **broadcast**: a frame addressed to every device. Watch which frames reach the lobby.
+        Then press **Ms. Ortiz sends attendance**.
+        :::
+        :::objective
+
+        Plug [[mallory]]'s laptop into the lobby jack, port 7 of [[sw]]. Then capture every frame that reaches her laptop while Ms. Ortiz sends attendance.
+
+        :::
+        Her PC sends third period's absences to the [[records]]. Her PC has forgotten the server's MAC address, so first it asks for it with an **ARP request**. That is a **broadcast**: a frame addressed to every device. Watch which frames reach the lobby.
       `,
       focus: ['mallory', 'sw', 'ortiz'],
       actions: [plugIn, ortizSendsFresh],
@@ -251,9 +264,19 @@ export const macFloodLab: LabDef = {
 
         When a frame's To MAC isn't in the table, the switch sends the frame out every port except the one it came in on. With the real devices pushed out, the switch acts like a **hub**: a simple device that copies every frame to every other port.
 
-        Open the **Toolkit** and find the **MAC flooder**. Choose how many bursts and press **Flood**. Each burst is 20 frames, each from a different made-up MAC. On the map, a stack marked ×20 stands for 20 frames.
+        :::guided
+        Open the **Toolkit** and find the **MAC flooder**. Choose how many bursts and press **Flood**.
+        :::
+        :::objective
 
+        Send bursts of frames from [[mallory]]'s laptop until [[sw]]'s MAC address table is full and the real devices are pushed out.
+
+        :::
+        Each burst is 20 frames, each from a different made-up MAC. On the map, a stack marked ×20 stands for 20 frames.
+
+        :::guided
         Keep flooding until the table is full. Watch the meter on the flooder, or click [[sw]] to watch its table.
+        :::
 
         This switch holds ${TABLE_SIZE} entries so you can watch it fill. When it is full, it pushes out its oldest entry to make room. Real switches hold thousands, and they work a little differently, with the same result.
       `,
@@ -298,9 +321,20 @@ export const macFloodLab: LabDef = {
       body: md`
         The table is full of Mallory's made-up MACs, and the [[records]] isn't in it anymore.
 
-        Press **Ms. Ortiz sends attendance** again. The switch doesn't know where the server is, so it sends her frame out every port, including port 7. Listening in on traffic meant for someone else is called **eavesdropping**.
+        :::guided
+        Press **Ms. Ortiz sends attendance** again.
+        :::
+        :::objective
 
-        Then open the **Capture** tab and click the attendance frame (**GET /attendance**) to read it. In a web address, a + stands for a space.
+        Have Ms. Ortiz send attendance again, and read her upload in [[mallory]]'s capture.
+
+        :::
+        The switch doesn't know where the server is, so it sends her frame out every port, including port 7. Listening in on traffic meant for someone else is called **eavesdropping**.
+
+        :::guided
+        Then open the **Capture** tab and click the attendance frame (**GET /attendance**) to read it.
+        :::
+        In a web address, a + stands for a space.
 
         Security has three goals, called the **CIA triad**: **confidentiality** (only the right people can read data), **integrity** (nobody changes it), and **availability** (it works when people need it).
       `,
@@ -351,9 +385,22 @@ export const macFloodLab: LabDef = {
       body: md`
         Now you are the school's network admin. Ms. Ortiz says the office network was slow this morning. Find out why.
 
-        A switch keeps a **log**: one line for every event it notices, with the time. Open the **Logs** tab and read [[sw]]'s log. Each line starts with a code. The words after it say what happened. Scroll up to find the lines that say the table is full, and click one to see its details.
+        A switch keeps a **log**: one line for every event it notices, with the time.
+        :::guided
+        Open the **Logs** tab and read [[sw]]'s log.
+        :::
+        Each line starts with a code. The words after it say what happened.
+        :::guided
+        Scroll up to find the lines that say the table is full, and click one to see its details.
 
-        Then click [[sw]] and look at its **Ports and port security** table. Count the MAC addresses on each port. A PC or a printer has one.
+        Then click [[sw]] and look at its **Ports and port security** table. Count the MAC addresses on each port.
+        :::
+        :::objective
+
+        Find the lines in [[sw]]'s log that say its MAC address table is full, and open one. Then find out how many MAC addresses each of its ports has.
+
+        :::
+        A PC or a printer has one.
       `,
       focus: ['sw'],
       open: 'logs',
@@ -405,11 +452,16 @@ export const macFloodLab: LabDef = {
         - **Shut the port down**: the port turns off until an admin turns it back on.
         - **Drop its frames, keep the port on**: frames from the extra MACs are thrown away and logged.
 
+        :::guided
         1. Click [[sw]]. In **Ports and port security**, choose **Edit** on port 7.
         2. Turn on port security. Keep **Most MACs** at 1 and **If another MAC shows up** on **Shut the port down**. Leave **Only these MACs** empty.
         3. Press **Save port 7**. Nothing changes until you save. Leave the **Shut port down** button alone: it turns the port off right away.
         4. Press **Mallory floods again** and watch port 7.
         5. Press **Ms. Ortiz sends attendance** to check that her data stays private.
+        :::
+        :::objective
+        Set up port security on port 7 of [[sw]]: one MAC at most, and shut the port down on a violation. Let port security do the shutting, not you. Then let [[mallory]] flood again, and check that Ms. Ortiz's attendance stays private.
+        :::
       `,
       focus: ['sw', 'mallory'],
       open: { inspect: 'sw' },
@@ -469,13 +521,26 @@ export const macFloodLab: LabDef = {
 
         **As the admin**, try **MAC filtering**: allow only the printer's MAC address on port 5.
 
+        :::guided
         1. Click [[printer]] and read its MAC address.
         2. Click [[sw]] and choose **Edit** on port 5. Turn on port security, set **If another MAC shows up** to **Drop its frames, keep the port on**, and type the printer's MAC under **Only these MACs**. Press **Save port 5**.
+        :::
+        :::objective
+        Find the [[printer]]'s MAC address. Set port 5 of [[sw]] to let only that MAC in, and to drop frames from any other MAC while the port stays on.
+        :::
 
         **As Mallory**, copy the printer's MAC. It is on a sticker on the printer's back. Sending someone else's MAC address is called **MAC spoofing**.
 
+        :::guided
         3. In the **Toolkit**, type the printer's MAC into the **MAC changer** and press **Change MAC**.
-        4. Press **Mallory takes the printer's cable**, then **Mallory pings the records server**. A **ping** is a short test message that asks a device to reply.
+        4. Press **Mallory takes the printer's cable**, then **Mallory pings the records server**.
+        :::
+        :::objective
+
+        Make [[mallory]]'s laptop send the printer's MAC. Then move her onto the printer's cable, and ping the [[records]].
+
+        :::
+        A **ping** is a short test message that asks a device to reply.
       `,
       focus: ['printer', 'sw', 'mallory'],
       tools: [{ kind: 'mac-change', device: 'mallory' }, { kind: 'port-security', device: 'sw' }],
@@ -529,11 +594,29 @@ export const macFloodLab: LabDef = {
       body: md`
         Mallory unplugged her laptop and put the [[printer]] back on its cable. Once her laptop used the printer's MAC, MAC filtering let her frames through. The switch's log noticed something else.
 
-        Open the **Logs** tab and type port 5 in the **Search** box. Click a **warning** that says port 5 changed state to **down**. There are two, and both are Mallory unplugging a cable. A printer that goes offline and comes back is a reason to check on it.
+        :::guided
+        Open the **Logs** tab and type port 5 in the **Search** box. Click a **warning** that says port 5 changed state to **down**.
+        :::
+        :::objective
+        In [[sw]]'s log, find and open a warning that says port 5 went **down**.
+        :::
+        There are two, and both are Mallory unplugging a cable. A printer that goes offline and comes back is a reason to check on it.
 
-        Now close the doors. A port with nothing plugged in is an open door. Click [[sw]], choose **Edit** on each empty port (6, 7, and 8), and press **Shut port down**. You don't need to press Save.
+        Now close the doors. A port with nothing plugged in is an open door.
+        :::guided
+        Click [[sw]], choose **Edit** on each empty port (6, 7, and 8), and press **Shut port down**. You don't need to press Save.
+        :::
+        :::objective
+        Shut down every empty port on [[sw]].
+        :::
 
-        Port 7 is off already, because port security shut it. An admin who sees that might think it was a mistake and turn it back on. Press **Shut port down** on it too, to mark it as off on purpose.
+        Port 7 is off already, because port security shut it. An admin who sees that might think it was a mistake and turn it back on.
+        :::guided
+        Press **Shut port down** on it too, to mark it as off on purpose.
+        :::
+        :::objective
+        Shut it down yourself too, to mark it as off on purpose.
+        :::
       `,
       focus: ['sw', 'printer'],
       open: 'logs',

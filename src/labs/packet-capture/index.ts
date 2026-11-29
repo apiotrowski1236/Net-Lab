@@ -284,7 +284,14 @@ export const packetCaptureLab: LabDef = {
 
         A capture can show private things: the sites someone visits, and anything sent without encryption. Capture only on your own device, or with permission from the network's owner. Capturing other people's traffic without permission is illegal.
 
-        On the map, the home is on the left and the internet is on the right. Out on the internet are five servers. One of them, [[dns]], turns names like school.example into addresses. Later you'll see why that matters. (The number after the slash in an address, like /24, says which addresses share its network. You won't need it in this lab.)
+        :::guided
+        On the map, the home is on the left and the internet is on the right.
+        :::
+        :::objective
+        Before you capture anything, look inside [[laptop]] and [[dns]].
+
+        :::
+        Out on the internet are five servers. One of them, [[dns]], turns names like school.example into addresses. Later you'll see why that matters. (The number after the slash in an address, like /24, says which addresses share its network. You won't need it in this lab.)
       `,
       focus: ['laptop', 'dns'],
       goals: [
@@ -313,9 +320,14 @@ export const packetCaptureLab: LabDef = {
       body: md`
         To capture traffic, first **Start** the capture. Then wait for traffic on the network to go by, then **Stop** the capture. You can change the speed of the packets or replay the animation using the controls at the top of the network view.
 
+        :::guided
         1. In the **Capture** tab under the map, press **Start**.
         2. Press [[button:open-school]]. The laptop loads the homework page. Watch the list fill up.
         3. When the line under the button says the page loaded, press **Stop**.
+        :::
+        :::objective
+        Record the packets [[laptop]] sends and receives while it loads the homework page from [[school]]. Stop recording once the page has loaded.
+        :::
 
         Each row in the list is one packet. The columns match Wireshark's:
 
@@ -378,7 +390,12 @@ export const packetCaptureLab: LabDef = {
 
         Some packets also have a note that the router changed an address. That's address sharing (NAT) from lab 1: the family's devices share one public address on the internet. You can skip the note's numbers, and rows like TTL.
 
+        :::guided
         Open the **GET /homework** packet (the request), then the **200 OK** packet (the page).
+        :::
+        :::objective
+        Find the laptop's request for the homework page and the page that came back, and look at the layers of each.
+        :::
       `,
       setup: ensurePageCapture,
       focus: ['laptop', 'school'],
@@ -437,7 +454,12 @@ export const packetCaptureLab: LabDef = {
         2. **DNS** (Domain Name System): the laptop asks [[dns]] for the IP address of school.example. DNS turns names into IP addresses, the way a contact list turns a name into a phone number.
         3. **HTTP** (Hypertext Transfer Protocol): the laptop asks [[school]] for the page, and the page comes back.
 
+        :::guided
         Open the ARP reply and the DNS answer.
+        :::
+        :::objective
+        Find the packet where [[router]] gives its MAC address, and the one where [[dns]] gives school.example's IP address.
+        :::
 
         *(To keep the lesson clear, this laptop forgets the router's MAC address each time it opens a page, so every page starts with ARP. Other packets, like the pings in the next step, use the MAC address it already knows. A real computer remembers the MAC address and its DNS answers for a while, so Wireshark won't show ARP and DNS before every page.)*
       `,
@@ -497,11 +519,16 @@ export const packetCaptureLab: LabDef = {
         - **DHCP** (Dynamic Host Configuration Protocol): a device that has joined a network asks for an IP address.
         - **Ping**: a test message. One device asks "Are you there?" and the other answers. Wireshark calls ping packets **ICMP** (Internet Control Message Protocol).
 
+        :::guided
         1. Press **Start** for a new capture.
         2. Press **The phone rejoins the Wi-Fi**.
         3. In the **Toolkit** tab, ping [[router]] (192.168.1.1) from [[laptop]].
         4. When the phone has its address again and the ping has its reply, press **Stop**.
         5. Open one of the phone's DHCP packets, and the router's ping reply.
+        :::
+        :::objective
+        In one new capture, record [[phone]] rejoining the Wi-Fi and [[laptop]] pinging [[router]] (192.168.1.1). Then find a DHCP packet from the phone and the router's answer to the ping.
+        :::
 
         The capture shows only two of the phone's four DHCP messages: the two sent to everyone. This router sends the other two to the phone alone. (Some routers send all four to everyone, so Wireshark may show all four.)
       `,
@@ -547,10 +574,15 @@ export const packetCaptureLab: LabDef = {
       body: md`
         The school website uses plain HTTP, so anyone with a capture can read its pages. Most sites use **HTTPS** instead: HTTP inside **TLS** (Transport Layer Security). TLS **encrypts** the message, scrambling it so only the browser and the server can read it.
 
+        :::guided
         1. Press **Start** for a new capture.
         2. Press **Open the video site**. It uses HTTPS.
         3. When the line under the button says the video site loaded, press **Stop**.
         4. Open one of its encrypted packets.
+        :::
+        :::objective
+        Capture [[laptop]] loading [[video]], which uses HTTPS, and look inside one of its encrypted packets.
+        :::
 
         Wireshark calls these packets TLS, and so does the Protocol column here. The map still labels them HTTPS. Their Info says Application Data.
       `,
@@ -609,9 +641,14 @@ export const packetCaptureLab: LabDef = {
       body: md`
         Back to the blinking Wi-Fi light. Nobody is using the laptop, but its apps are working: the chat app checks for new messages, the video app loads the next video, the weather app gets today's forecast, and the browser reloads the homework page.
 
+        :::guided
         1. Press **Start** for a new capture.
         2. Press **Leave the laptop alone for a minute**. (In this lesson the minute is shorter: it lasts about 16 seconds in the Time column. To make it go faster, press **4×** above the map.)
         3. Watch the list grow. When the line under the button says the minute is over, press **Stop**.
+        :::
+        :::objective
+        Capture one quiet minute on [[laptop]], with nobody using it, and stop when the minute is over.
+        :::
 
         A real computer is far busier. In Wireshark, hundreds of packets a minute is normal. The next steps show how to find the few you care about.
       `,
@@ -658,16 +695,33 @@ export const packetCaptureLab: LabDef = {
       body: md`
         Packet captures can have hundreds or even thousands of packets. In order to find the ones we're looking for, we can filter by IP address, protocol, and more. Wireshark requires filters in a specific syntax, so we'll practice some of them now.
 
+        :::guided
         Type a filter in the Capture tab's filter bar and press Enter:
+        :::
+        :::objective
+        Try these two filters in the filter bar:
+        :::
 
         - \`dns\` shows only name lookups.
         - \`http\` shows only plain web traffic.
 
         The bar turns green when Wireshark would understand the filter, and red when it wouldn't. Press Enter on a red one to see what's wrong. Filters are lowercase.
 
+        :::guided
         Filter \`dns\`, then \`http\`. Then open the weather service's answer and read it.
+        :::
+        :::objective
+        Use them to find [[weather]]'s answer, and read today's forecast.
+        :::
 
-        A filter only hides packets. The capture still remembers the entire list. Clear the filter to see them all again. (If your list is empty, press **Start**, then **Leave the laptop alone for a minute**.)
+        A filter only hides packets. The capture still remembers the entire list. Clear the filter to see them all again.
+        :::guided
+        (If your list is empty, press **Start**, then **Leave the laptop alone for a minute**.)
+        :::
+        :::objective
+
+        (If your list is empty, capture another quiet minute first.)
+        :::
       `,
       setup: ensureBusyCapture,
       focus: ['laptop', 'weather'],
@@ -708,7 +762,14 @@ export const packetCaptureLab: LabDef = {
         - \`!\` means "not": \`!dns\` shows everything except DNS.
         - \`||\` means "or": \`dns || http\` shows both kinds.
 
-        [[chat]] is at 198.51.100.140. Filter for every packet to or from it. Then replace that filter with one that shows everything except ARP.
+        [[chat]] is at 198.51.100.140.
+        :::guided
+        Filter for every packet to or from it. Then replace that filter with one that shows everything except ARP.
+        :::
+        :::objective
+
+        Write a filter that shows only the chat service's packets. Then write one that hides every ARP packet and nothing else.
+        :::
       `,
       setup: ensureBusyCapture,
       focus: ['laptop', 'chat'],
@@ -746,10 +807,15 @@ export const packetCaptureLab: LabDef = {
       body: md`
         Your capture shows the laptop's packets. What about the rest of the family?
 
+        :::guided
         1. Press **Start** for a new capture.
         2. Press **The TV plays a show**. [[tv]] sends and receives packets to load it.
         3. When the TV is playing, press **Stop**. Then filter for the TV's address: \`ip.addr == 192.168.1.12\`. The list comes up empty, and that's the point: none of the TV's video reached the laptop.
         4. Then filter \`arp\`. ARP packets have no IP layer, so \`ip.addr\` filters never show them.
+        :::
+        :::objective
+        Capture while [[tv]] plays a show. Then look for the TV's packets with two filters: one for its address, 192.168.1.12, and one for ARP. ARP packets have no IP layer, so an address filter never shows them.
+        :::
 
         The capture misses almost everything the TV did. [[wifi]] is a **switch**: it sends each packet only to the device it's for. The laptop gets its own packets, plus the few sent to everyone, like ARP requests.
 
@@ -823,10 +889,15 @@ export const packetCaptureLab: LabDef = {
 
         **Practice two filters here:**
 
+        :::guided
         1. Press **Start**.
         2. In the **Toolkit** tab, ping [[router]] (192.168.1.1) from the laptop.
         3. Press **Open the video site**. When it loads, press **Stop**.
         4. Filter for the pings, then for the encrypted web traffic. Use Wireshark's names.
+        :::
+        :::objective
+        Capture a ping from [[laptop]] to [[router]] (192.168.1.1) and a visit to [[video]]. Then filter for each kind of packet, using Wireshark's names for them.
+        :::
       `,
       setup: readyToStart,
       focus: ['laptop', 'router', 'video'],

@@ -190,9 +190,14 @@ export const captureAnalysisLab: LabDef = {
 
         [[switch]] has a **mirror port**: it sends a copy of every frame out one port, where [[analyst]] is plugged in. Each hour the laptop saved a one-minute **capture file**, a recording of packets you open later, like a .pcap file in Wireshark.
 
+        :::guided
         1. Click [[switch]]. **Mirror port** is below its port tables.
         2. Open the **Capture** tab. It shows **07:00 depot.pcap**, a normal morning. The **No.** column numbers every packet, and **Time** counts seconds from the start of the file.
         3. Press **Endpoints: IPv4**. It lists every IP address, with how many packets it sent and received, busiest first. **Bytes** counts how much data, so it can rank addresses in a different order.
+        :::
+        :::objective
+        Find the mirror port on [[switch]]. Then open **07:00 depot.pcap**, a normal morning, and find out which addresses send and receive the most packets. In a capture file, the **No.** column numbers every packet, and **Time** counts seconds from the start of the file.
+        :::
 
         A normal hour is the depot's **baseline**: once you know it, anything new stands out. (203.0.113.10 is the bus-tracking map service on the internet, which dispatch checks all day.)
       `,
@@ -223,7 +228,13 @@ export const captureAnalysisLab: LabDef = {
       id: 'outage',
       title: 'Kiosks can’t take cards',
       body: md`
-        At 08:00 the kiosks stopped taking cards. Pick **08:00 depot.pcap** from the file menu at the top of the Capture tab (press the file name).
+        At 08:00 the kiosks stopped taking cards.
+        :::guided
+        Pick **08:00 depot.pcap** from the file menu at the top of the Capture tab (press the file name).
+        :::
+        :::objective
+        Open **08:00 depot.pcap** to find out why.
+        :::
 
         Every TCP connection starts with a **three-way handshake**. Each step is marked by **flags**, on and off switches in the TCP header. The Info column lists them in brackets, like [SYN] or [RST, ACK]:
 
@@ -232,11 +243,16 @@ export const captureAnalysisLab: LabDef = {
         - **ACK** (acknowledge): "OK." Now data can flow.
         - **RST** (reset): "No." Nothing is listening on that port, so the connection is refused. A refusal has ACK on too, so it reads [RST, ACK]. (Either side can also send an RST to end a connection, and some firewalls send them.)
 
+        :::guided
         Type this display filter and press Enter:
 
         \`tcp.flags.reset == 1\`
 
         It shows only packets with the RST flag on. Read the Source column: who is saying no? Then clear the filter and look at what comes right before a reset.
+        :::
+        :::objective
+        Show only the packets with the RST flag on. Who is saying no? Then find what comes right before a reset.
+        :::
 
         A packet keeps its number when a filter hides other rows, so analysts **cite** packets by number: they list the numbers in a report as proof.
       `,
@@ -297,13 +313,32 @@ export const captureAnalysisLab: LabDef = {
       id: 'smurf',
       title: 'Slow at lunch: the first spike',
       body: md`
-        Staff said the network was slow at lunch. **12:00 depot.pcap** is open. Press **I/O Graph**: a bar for each second, as tall as the number of packets in it.
+        Staff said the network was slow at lunch. **12:00 depot.pcap** is open.
+        :::guided
+        Press **I/O Graph**: a bar for each second, as tall as the number of packets in it.
+        :::
+        :::objective
+        Find when the traffic spikes. An **I/O Graph** draws a bar for each second, as tall as the number of packets in it.
+        :::
 
-        There are two spikes. Start with the first, at about 14 to 24 seconds. Filter to ICMP, the protocol ping uses:
+        There are two spikes. Start with the first, at about 14 to 24 seconds.
+        :::guided
+        Filter to ICMP, the protocol ping uses:
 
         \`icmp\`
 
-        The matching packets turn darker on the graph, so you can see the filter covers the spike. An **echo request** is a ping, and an **echo reply** answers it. To list only the requests, filter \`icmp.type == 8\`.
+        The matching packets turn darker on the graph, so you can see the filter covers the spike.
+        :::
+        :::objective
+        Show only the ICMP packets (ICMP is the protocol ping uses), and check that they make up the first spike.
+        :::
+        An **echo request** is a ping, and an **echo reply** answers it.
+        :::guided
+        To list only the requests, filter \`icmp.type == 8\`.
+        :::
+        :::objective
+        Then pick out the echo requests.
+        :::
 
         The requests go to 198.51.100.255, the depot's **broadcast address**, so every depot computer gets a copy. Each one sends its echo reply to the address in the request's Source column, so whoever has that address gets all the replies.
 
@@ -365,9 +400,16 @@ export const captureAnalysisLab: LabDef = {
       id: 'backup',
       title: 'Slow at lunch: the second spike',
       body: md`
-        Now the second spike, at about 38 to 47 seconds. Open **Conversations**: it lists each pair of addresses that talked, busiest first.
+        Now the second spike, at about 38 to 47 seconds.
+        :::guided
+        Open **Conversations**: it lists each pair of addresses that talked, busiest first.
 
-        The top pair is the fare server and the backup server, 198.51.100.20 and 198.51.100.50. Press **Filter** on that row to show only their packets, and read a few. They use port 873, **rsync**: the program the depot uses for backups. It copies files from one computer to another.
+        The top pair is the fare server and the backup server, 198.51.100.20 and 198.51.100.50. Press **Filter** on that row to show only their packets, and read a few.
+        :::
+        :::objective
+        Find the pair of addresses that talked the most in this file. Show only their packets, and read a few.
+        :::
+        They use port 873, **rsync**: the program the depot uses for backups. It copies files from one computer to another.
 
         A detector watches traffic and raises an alert when something looks wrong. **Positive** means it raised an alert, and **negative** means it didn't. **True** means the detector was right about whether there was an attack, and **false** means it was wrong:
 
@@ -409,13 +451,32 @@ export const captureAnalysisLab: LabDef = {
       id: 'arp',
       title: 'One MAC, two addresses',
       body: md`
-        **13:00 depot.pcap** is open. Filter to ARP replies (opcode 2 is a reply, and 1 is a request):
+        **13:00 depot.pcap** is open.
+        :::guided
+        Filter to ARP replies (opcode 2 is a reply, and 1 is a request):
 
         \`arp.opcode == 2\`
+        :::
+        :::objective
+        Show only the ARP replies in this file. In ARP, opcode 2 is a reply, and 1 is a request.
+        :::
 
-        A **MAC address** is the hardware name of a network card, like 08:00:27:4c:9d:e2. An IP address is where a device sits on the network. An **ARP reply** connects the two: it tells a computer "this IP address is at this MAC address." The Info column shows each claim, and the Source column shows the MAC that sent it. Open a reply to read its whole **Claim** in the ARP layer.
+        A **MAC address** is the hardware name of a network card, like 08:00:27:4c:9d:e2. An IP address is where a device sits on the network. An **ARP reply** connects the two: it tells a computer "this IP address is at this MAC address."
+        :::guided
+        The Info column shows each claim, and the Source column shows the MAC that sent it. Open a reply to read its whole **Claim** in the ARP layer.
+        :::
+        :::objective
+        Read what each reply claims, and which MAC sent it.
+        :::
 
-        The router is 198.51.100.1. Click [[gw]] to see its real MAC address. Do all the replies agree with it? Write down a MAC that doesn't match. To find whose it is, read the router's **ARP table**, at the bottom of its Inspect panel: its list of which IP is at which MAC, with each device's name. Many MACs here start with the same numbers, so compare the last part.
+        The router is 198.51.100.1.
+        :::guided
+        Click [[gw]] to see its real MAC address. Do all the replies agree with it? Write down a MAC that doesn't match. To find whose it is, read the router's **ARP table**, at the bottom of its Inspect panel: its list of which IP is at which MAC, with each device's name.
+        :::
+        :::objective
+        Find the router's real MAC address on [[gw]]. Which MAC in the replies doesn't match it, and whose is it? The router's **ARP table** lists which IP is at which MAC, with each device's name.
+        :::
+        Many MACs here start with the same numbers, so compare the last part.
 
         A computer believes any ARP reply, unless its entry for the router was typed in by hand. That is a **static ARP entry**, and no reply can change it.
       `,
@@ -470,9 +531,24 @@ export const captureAnalysisLab: LabDef = {
       body: md`
         A switch keeps a **MAC address table**: which MAC is on which port, so it can send each frame out one port only. The table has room for only so many MACs. When it's full, the switch can't learn new ones. It sends each frame it can't place out every port, like a **hub** (an old device that repeats everything to everyone).
 
-        **14:00 depot.pcap** is open. Open **Endpoints: Ethernet**, which lists every MAC address in the file. A depot this size has about ten. How many does this file have? The count is above the table.
+        **14:00 depot.pcap** is open.
+        :::guided
+        Open **Endpoints: Ethernet**, which lists every MAC address in the file. A depot this size has about ten. How many does this file have? The count is above the table.
+        :::
+        :::objective
+        Count the MAC addresses in this file. A depot this size has about ten.
+        :::
 
-        Open the **I/O Graph** and click a bar in the spike. The **Packet list** opens at that second. Open a few frames there. Each is an Ethernet frame with nothing inside, from a different made-up MAC. (Click a row, then the arrow keys move up and down.)
+        :::guided
+        Open the **I/O Graph** and click a bar in the spike. The **Packet list** opens at that second. Open a few frames there.
+        :::
+        :::objective
+        Open a few of the frames sent during the spike.
+        :::
+        Each is an Ethernet frame with nothing inside, from a different made-up MAC.
+        :::guided
+        (Click a row, then the arrow keys move up and down.)
+        :::
       `,
       open: 'capture',
       focus: ['switch'],
@@ -514,22 +590,40 @@ export const captureAnalysisLab: LabDef = {
       id: 'scan',
       title: 'One address, a thousand ports',
       body: md`
-        **15:00 depot.pcap** is open. Open **Conversations** and click the **Ports** heading to sort by it: the number of different ports one side used. Most conversations use a few. One uses more than a thousand.
+        **15:00 depot.pcap** is open.
+        :::guided
+        Open **Conversations** and click the **Ports** heading to sort by it: the number of different ports one side used.
+        :::
+        :::objective
+        Find the conversation where one side used the most different ports.
+        :::
+        Most conversations use a few. One uses more than a thousand.
 
+        :::guided
         Filter to connection attempts:
 
         \`tcp.flags.syn == 1\`
+        :::
+        :::objective
+        Show only the connection attempts: the packets with SYN on.
+        :::
 
         One outside address sends a SYN to port 1 on the fare server, then port 2, then 3, and on up. This is a **port scan**: the scanner tries port after port to learn which ones are open. A closed port answers RST. An open port answers SYN, ACK, and the scanner ends it with RST before the handshake finishes.
 
         (Real scanners like nmap try ports in a random order. This one goes in order, so the pattern is clear.) The scanner isn't on the threat list. A threat list only names attackers someone has already seen.
 
-        To find the open ports, show only packets with both flags on. \`&&\` means "and": a packet has to match every part. Normal kiosk connections have SYN, ACK packets too, so also match the scanner's address. Copy this filter, then type the scanner's address at the end:
+        To find the open ports, show only packets with both flags on. \`&&\` means "and": a packet has to match every part. Normal kiosk connections have SYN, ACK packets too, so also match the scanner's address.
+        :::guided
+        Copy this filter, then type the scanner's address at the end:
 
         \`\`\`
         tcp.flags.syn == 1 && tcp.flags.ack == 1
         && ip.addr ==
         \`\`\`
+        :::
+        :::objective
+        Write one filter that matches all three: SYN on, ACK on, and the scanner's address.
+        :::
       `,
       open: 'capture',
       focus: ['fares'],
@@ -570,15 +664,28 @@ export const captureAnalysisLab: LabDef = {
       id: 'c2',
       title: 'Wrong port, wrong program',
       body: md`
-        **02:00 depot.pcap** is open. It's from early this morning, when nobody works at the depot. Open **Conversations**. One pair is the nightly backup. The other is [[cams]] talking to an outside address on port 4444. Compare that address with the threat list in the ticket:
+        **02:00 depot.pcap** is open. It's from early this morning, when nobody works at the depot.
+        :::guided
+        Open **Conversations**.
+        :::
+        :::objective
+        Find out which pairs of addresses talked in this file.
+        :::
+        One pair is the nightly backup. The other is [[cams]] talking to an outside address on port 4444. Compare that address with the threat list in the ticket:
 
         > 192.0.2.44, 198.18.5.9, 203.0.113.250
 
-        The recorder makes a **check-in** every ten seconds: a new connection that asks the server for orders. Filter to the check-ins:
+        The recorder makes a **check-in** every ten seconds: a new connection that asks the server for orders.
+        :::guided
+        Filter to the check-ins:
 
         \`tcp.port == 4444 && http\`
 
         Click one and press **Follow TCP Stream**. It puts one connection in order: what the recorder sent in one color, and what came back in another. Each check-in has its own stream. Follow them until you find two different commands. A reply with a different Length is a good one to try.
+        :::
+        :::objective
+        Show only the check-ins. Read them one whole connection at a time, until you find the server sending two different commands.
+        :::
 
         Web traffic normally uses port 80 (HTTP) or 443 (HTTPS). Port 4444 is the default for a well-known attack tool. A known bad address and a program on the wrong port are both **indicators of compromise** (IoCs). Here "compromised" means broken into: an IoC is evidence in traffic or logs that an attack happened.
       `,
@@ -727,6 +834,7 @@ export const captureAnalysisLab: LabDef = {
       body: md`
         Two of the attacks can be stopped right here, on the live depot network. **Port security** limits how many MACs one switch port may use.
 
+        :::guided
         1. **The MAC flood.** Click [[switch]]. In **Ports and port security**, press **Edit** on **port 7**, the [[breakroom]]'s port. Then:
            - Turn port security on with its switch, not the **Shut port down** button.
            - Keep **Most MACs** at 1.
@@ -735,6 +843,13 @@ export const captureAnalysisLab: LabDef = {
         2. **The C2 traffic.** Click [[gw]] and press **Add a rule**. Pick **DENY**, **out**, and **any protocol**. Type 192.0.2.44 in the **to** address box. Leave the other boxes as **any**, and press **Add rule**.
         3. The router checks its rules from the top. Use the arrows to move your rule above **Depot to the internet**, the ALLOW out rule.
         4. Press **Start** in the Capture tab to capture live on [[analyst]]. Then press each button below and watch what happens. Each button replays a short sample of that attack.
+        :::
+        :::objective
+        Stop both attacks, then capture live on [[analyst]] while you replay a short sample of each one.
+
+        - **The MAC flood.** Turn on port security for port 7 on [[switch]], the [[breakroom]]'s port, so it allows only one MAC.
+        - **The C2 traffic.** On [[gw]], deny traffic out to 192.0.2.44, and still let everything else out. The router checks its rules from the top.
+        :::
 
         If port security stops the flood, the capture stays empty: the frames never get past port 7. The check-in is different. The capture still shows the recorder's first SYN, because the switch copies it to the mirror port before the router drops it.
 
@@ -797,7 +912,14 @@ export const captureAnalysisLab: LabDef = {
       body: md`
         At 16:00 someone signed in to [[gw]] with **Telnet**, an old remote sign-in program that sends everything as plain text, passwords included.
 
-        **16:00 depot.pcap** is open. Filter to \`telnet\`, open a packet, and follow its TCP stream. (Real Telnet sends each key press in its own packet. This file puts each line in one, to keep it short.)
+        **16:00 depot.pcap** is open.
+        :::guided
+        Filter to \`telnet\`, open a packet, and follow its TCP stream.
+        :::
+        :::objective
+        Read the whole Telnet sign-in, and find the password they typed.
+        :::
+        (Real Telnet sends each key press in its own packet. This file puts each line in one, to keep it short.)
       `,
       open: 'capture',
       focus: ['gw', 'dispatch2'],

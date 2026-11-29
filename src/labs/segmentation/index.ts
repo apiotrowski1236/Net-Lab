@@ -117,11 +117,27 @@ export const segmentationLab: LabDef = {
 
         [[fw]] is the ship's door to [[shore]], a satellite link that works only when the sub is near the surface. [[personal]] belongs to a sailor. It isn't plugged in.
 
-        1. Click [[fire]]. Its **Open ports** list shows the **port numbers** it answers on. A port number names one service on a computer. Port 445 is **file sharing** (the map tags it **SMB**), which lets other computers copy files to and from this one. A port number is not a switch port. A switch port is a socket for a cable. (In the **Addresses** table, \`eth0\` is the computer's own cable socket.)
+        :::guided
+        1. Click [[fire]].
+        :::
+        :::objective
+        Find out which services [[fire]] offers to the network.
+        :::
+        Its **Open ports** list shows the **port numbers** it answers on. A port number names one service on a computer. Port 445 is **file sharing** (the map tags it **SMB**), which lets other computers copy files to and from this one. A port number is not a switch port. A switch port is a socket for a cable. (In the **Addresses** table, \`eth0\` is the computer's own cable socket.)
+        :::guided
         2. Click [[sw]]. Find which device each port leads to.
-        3. Press **Crew laptop 1 pings Fire control**. Watch the path the ping takes. A gray **not for me** tag means a device heard a message meant for someone else and ignored it. (The switch hasn't learned where Fire control is yet, so it sends the first message out every port.)
+        3. Press **Crew laptop 1 pings Fire control**. Watch the path the ping takes.
+        :::
+        :::objective
 
-        Packets take a few seconds to cross the map. The speed buttons above the map (\`1×\`, \`2×\`, \`4×\`) make them faster. Use \`1×\` when you want to watch the tags.
+        Find out where each port on [[sw]] leads. Then have [[crew1]] ping [[fire]], and watch the path the ping takes.
+        :::
+        A gray **not for me** tag means a device heard a message meant for someone else and ignored it. (The switch hasn't learned where Fire control is yet, so it sends the first message out every port.)
+
+        Packets take a few seconds to cross the map.
+        :::guided
+        The speed buttons above the map (\`1×\`, \`2×\`, \`4×\`) make them faster. Use \`1×\` when you want to watch the tags.
+        :::
       `,
       focus: ['crew1', 'sw', 'fire'],
       actions: [pingFire],
@@ -168,8 +184,13 @@ export const segmentationLab: LabDef = {
 
         > Everything in this lab happens inside a simulation. Releasing malware on a real network without permission is illegal.
 
+        :::guided
         1. Press **Crew laptop 1 installs a game**. Watch the map.
         2. When the map stops moving, click [[fire]]. Find where its copy came from.
+        :::
+        :::objective
+        Let the game run on [[crew1]], and watch how far the malware spreads. When it stops, find out where the copy on [[fire]] came from.
+        :::
       `,
       focus: ['crew1', 'fire'],
       actions: [install('Crew laptop 1 installs a game')],
@@ -235,7 +256,12 @@ export const segmentationLab: LabDef = {
         - **Medium**: trusted, but still guarded.
         - **Low**: the least trusted. The other zones guard themselves against it.
 
+        :::guided
         Open the **Zone plan** in the Toolkit tab.
+        :::
+        :::objective
+        Make the plan with the tools this step gives you.
+        :::
 
         1. Put each computer in the zone that matches its job. The map draws each zone as you fill it in. ([[personal]] isn't plugged in, so it isn't in the plan.)
         2. Give each zone a security level.
@@ -305,6 +331,7 @@ export const segmentationLab: LabDef = {
 
         To send to an address on its own network, a computer first needs that device's **MAC address**, the ID built into its network card. To learn it, the computer asks everyone: "Who has 10.0.0.11?" That question is an **ARP request**. A message sent to every device that can hear it is a **broadcast**. Only the device with that address answers. Everyone has forgotten the MAC addresses they learned, so you'll see the ARP request on the map.
 
+        :::guided
         1. Click [[sw]]. In its **VLANs** table, put each port in its zone's VLAN:
            - Weapons, ports 1, 2, and 3: VLAN 10. Port 3 is a spare **jack** (a wall socket for a network cable) in the weapons compartment with nothing plugged in.
            - Operations, ports 4, 5, and 6: VLAN 20.
@@ -312,6 +339,10 @@ export const segmentationLab: LabDef = {
         2. Leave port 10, the firewall's cable, in VLAN 1 for now.
         3. Press **Crew laptop 1 pings Fire control**. Watch where its ARP request goes. At 1×, a ping takes 15 to 30 seconds. One that gets no answer takes the longest.
         4. When that ping's result shows, press **Crew laptop 1 pings the media server**. Only the latest result stays under the buttons.
+        :::
+        :::objective
+        Put each zone's ports on [[sw]] in that zone's VLAN, and leave port 10, the firewall's cable, in VLAN 1 for now. Port 3 is a spare **jack** (a wall socket for a network cable) in the weapons compartment with nothing plugged in. Then test whether [[crew1]] can still reach [[fire]] and [[media]], and watch where its ARP request goes. At 1×, a ping takes 15 to 30 seconds. One that gets no answer takes the longest.
+        :::
       `,
       focus: ['sw', 'crew1'],
       open: { inspect: 'sw' },
@@ -416,10 +447,15 @@ export const segmentationLab: LabDef = {
 
         Finish the crew zone:
 
+        :::guided
         1. Click [[sw]]. Put switch port 12 in VLAN 30.
         2. Click [[fw]]. Give firewall port 3 the address \`10.0.30.1/24\`.
         3. Click [[crew1]]. Change its address to \`10.0.30.31/24\` and its default gateway to \`10.0.30.1\`.
         4. Press **Crew laptop 1 opens the movie list**. Then press **Crew laptop 1 pings Command**. Wait for each result before you press the next button. At 1×, each one can take half a minute.
+        :::
+        :::objective
+        Use the table and the address plan to set up switch port 12, firewall port 3, and the address and gateway of [[crew1]]. Then test that [[crew1]] reaches [[media]] in its own zone, and [[command]] through the firewall. At 1×, each test can take half a minute.
+        :::
 
         (Big networks often carry every VLAN over one cable, called a **trunk**. This lab uses one cable per VLAN.)
       `,
@@ -529,9 +565,20 @@ export const segmentationLab: LabDef = {
 
         Allowing each zone only what it needs is called **least privilege**. Ports 5001 and 5002 belong to the ship's own software.
 
-        Click [[fw]] and find its **Zone policy**. Each row is the zone a connection starts from. Each column is the zone it goes to. Set all six cells. A reply to an allowed connection always gets back.
+        :::guided
+        Click [[fw]] and find its **Zone policy**.
+        :::
+        :::objective
+        Write the captain's orders into the zone policy on [[fw]].
+        :::
+        Each row is the zone a connection starts from. Each column is the zone it goes to. Set all six cells. A reply to an allowed connection always gets back.
 
+        :::guided
         Then press each test button. Watch the map right after you press: if the firewall stops a packet, a red tag shows where. Wait for each test's result before you press the next one, since only the latest result shows under the buttons. At 1×, a test can take half a minute.
+        :::
+        :::objective
+        Then run every test, and check that the firewall allows and stops what the orders say. If the firewall stops a packet, a red tag on the map shows where. At 1×, a test can take half a minute.
+        :::
 
         Here one firewall guards every zone, with its own port and its own rules for each. You'll write firewall rules by hand in the Firewall Rules and Placement lab.
       `,
@@ -608,8 +655,13 @@ export const segmentationLab: LabDef = {
 
         The malware hasn't changed. It tries port 445 at every address nearby: its own subnet first, then the other subnets.
 
+        :::guided
         1. Press **Crew laptop 1 installs the game**. Watch where the probes go.
         2. When the map stops moving, open the **Logs** tab. Click one of the malware's blocked probes in the log of [[fw]].
+        :::
+        :::objective
+        Let the game run on [[crew1]] again, and watch where the probes go. When the map stops moving, find one of the malware's blocked probes in the log of [[fw]], and open it.
+        :::
 
         A DENY line with \`10.0.30.32:49177 -> 10.0.20.21:445\` means the firewall blocked Crew laptop 2 (\`10.0.30.32\`) from reaching port 445 on Command (\`10.0.20.21\`). The \`49177\` is a port number the laptop picked for its own end. You can ignore it.
 
@@ -687,9 +739,14 @@ export const segmentationLab: LabDef = {
       body: md`
         Remember port 3, the spare jack in the weapons compartment? Nothing is plugged into it, but it's in VLAN 10. Anything plugged in there ends up inside the weapons zone. Its traffic to Fire control goes through the switch and never passes the firewall.
 
+        :::guided
         1. Press **A sailor plugs a laptop into the spare jack**. Watch the weapons zone on the map. At 1×, the test can take half a minute.
         2. Click [[sw]]. In **Ports and port security**, choose **Edit** on port 3, then **Shut port down**. It takes effect right away.
         3. Press **A sailor plugs a laptop into the spare jack** again.
+        :::
+        :::objective
+        Find out what a laptop plugged into the spare jack can reach. Then shut port 3 on [[sw]], and test the jack again. At 1×, each test can take half a minute.
+        :::
 
         [[personal]] gets an address on the weapons subnet when it plugs in. (On a real network, a server would hand it out. The simulator skips that part.)
 

@@ -79,7 +79,13 @@ export const routeHijackLab: LabDef = {
 
         Each network owns blocks of addresses called **prefixes**. \`203.0.113.0/24\` means every address that starts with 203.0.113. An address has four numbers, and each number is 8 bits. So /24 means the first 24 bits, the first three numbers, are fixed.
 
-        Click [[home]]. In the Inspect panel, scroll down past **Addresses** to the **Routing table**. Each row says where to send packets for one prefix. **Send to** names the neighbor that gets them. The **AS path** lists the networks on the way there, and the last number is the network that owns the prefix. (The row for 198.51.100.0/24 is Shady Net's own block.) Step 3 shows where the path comes from.
+        :::guided
+        Click [[home]]. In the Inspect panel, scroll down past **Addresses** to the **Routing table**.
+        :::
+        :::objective
+        Find the **routing table** inside [[home]].
+        :::
+        Each row says where to send packets for one prefix. **Send to** names the neighbor that gets them. The **AS path** lists the networks on the way there, and the last number is the network that owns the prefix. (The row for 198.51.100.0/24 is Shady Net's own block.) Step 3 shows where the path comes from.
 
         > Everything in this lab happens inside a simulation. Claiming addresses you don't own on the real internet disrupts service for many people and can be a crime.
       `,
@@ -105,9 +111,18 @@ export const routeHijackLab: LabDef = {
       id: 'path',
       title: 'Follow a request',
       body: md`
-        Press **Alice opens bank.example** and follow the request across the map. Each network passes it to the next one on its route.
+        :::guided
+        Press **Alice opens bank.example** and follow the request across the map.
+        :::
+        :::objective
+        Have Alice load the bank's page, and follow her request across the map.
+        :::
+        Each network passes it to the next one on its route.
 
-        The round trip takes about 20 seconds at 1×. The speed buttons above the map (\`2×\`, \`4×\`) make it faster.
+        The round trip takes about 20 seconds at 1×.
+        :::guided
+        The speed buttons above the map (\`2×\`, \`4×\`) make it faster.
+        :::
       `,
       focus: ['alice', 'home', 'west', 'east', 'bankhost', 'bank'],
       actions: [openBank],
@@ -149,7 +164,12 @@ export const routeHijackLab: LabDef = {
         - A router that hears two paths to the same prefix picks the **shortest AS path**. (Real networks can set their own preferences first. In this lab, none do.)
         - A router that finds its own AS number already in a path throws that announcement away. This stops **loops**: routes that go around in circles.
 
+        :::guided
         Press the button and watch the ROUTE packets spread. (At 4× they finish in about a second. Try 1× to watch them.) Then open [[west]] and scroll to its Routing table.
+        :::
+        :::objective
+        Have [[bankhost]] announce its prefix again, and watch the announcement spread from network to network. Then find the path [[west]] saved for the bank's prefix.
+        :::
       `,
       focus: ['bankhost', 'east', 'west', 'home'],
       actions: [
@@ -204,7 +224,12 @@ export const routeHijackLab: LabDef = {
       body: md`
         Now you play [[shady]]. BGP routers believe what their neighbors tell them. Nothing in the protocol checks whether Shady Net owns the prefixes it announces.
 
+        :::guided
         Shady Net's **route announcer** is open in the Toolkit. Type the bank's prefix, \`203.0.113.0/24\`, and announce it. Then open [[west]] and [[home]] and read their routes to the bank.
+        :::
+        :::objective
+        As [[shady]], claim the bank's prefix, \`203.0.113.0/24\`, as your own. Then read the routes [[west]] and [[home]] now use to reach the bank.
+        :::
 
         Transit West now hears two paths to the bank. Its table shows only the one it picked. HomeNet has only one neighbor, so its **Send to** stays Transit West. Look at where its AS path ends.
 
@@ -243,9 +268,14 @@ export const routeHijackLab: LabDef = {
       id: 'blackhole',
       title: 'Where did the traffic go?',
       body: md`
+        :::guided
         Press **Alice opens bank.example** and follow the request. Where does it stop?
 
         Then open [[east]] and check its route to the bank.
+        :::
+        :::objective
+        Have Alice try to reach the bank again, and find out where her request stops. Then find out whether [[east]] was fooled too.
+        :::
 
         When a network pulls in traffic and then drops it, the traffic has fallen into a **black hole**. To Alice, the bank looks like it is down.
       `,
@@ -292,7 +322,12 @@ export const routeHijackLab: LabDef = {
         | \`203.0.113.0/25\` | 203.0.113.0 to 203.0.113.127 | yes |
         | \`203.0.113.128/25\` | 203.0.113.128 to 203.0.113.255 | no |
 
+        :::guided
         Announce \`203.0.113.0/25\` from Shady Net. Then open [[east]] again.
+        :::
+        :::objective
+        Use the table to pick a smaller block that still holds the bank, and announce it from [[shady]]. Then find out whether [[east]] falls for it this time.
+        :::
 
         > On the real internet, most networks ignore announcements more specific than /24, like a /25. So a real hijacker picks a victim with a bigger block and announces a /24 piece of it. This lab's bank owns only a /24, so you use a /25.
 
@@ -331,8 +366,13 @@ export const routeHijackLab: LabDef = {
       body: md`
         People notice a black hole fast. A smarter attacker answers the traffic instead. Shady Net now runs a copy of the bank's sign-in page.
 
+        :::guided
         1. Press [[button:http]]. Her page looks normal. Then scroll down in [[shady]]'s Inspect panel until you see **Stolen passwords**.
         2. Press [[button:https]]. Watch what her browser shows this time.
+        :::
+        :::objective
+        Have Alice sign in twice, once over HTTP and once over HTTPS. Find out what [[shady]] collects each time, and what Alice's browser shows her.
+        :::
 
         An HTTPS site proves who it is with a **certificate**: a file, signed by a company that browsers trust, that proves the site really is bank.example. Shady Net can copy the page, but it has no real certificate for bank.example.
 
@@ -381,8 +421,13 @@ export const routeHijackLab: LabDef = {
 
         BankHost has published a signed record that says: only AS400 may be the origin for 203.0.113.0/24. An announcement for that block, or for any smaller block inside it, from any other origin fails the check. A router that turns on **route origin validation** checks each announcement against records like this one. If the origin isn't allowed, the router rejects the announcement. (The records are called ROAs, and they are kept in a public registry called the RPKI.)
 
+        :::guided
         1. In the Toolkit, turn on validation for one network. Then press [[button:open-https]] and see if Alice reaches the real bank.
         2. If she doesn't, turn that network off and try another. Find the one network that protects everyone.
+        :::
+        :::objective
+        Find the one network that protects everyone when it is the only one checking. Prove it: with only that network validating, Alice reaches the real bank.
+        :::
 
         Each router passes on only the one route it picked. If a network rejects the fake route and is left with no route at all, look at what its neighbor is passing on.
       `,

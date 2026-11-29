@@ -333,8 +333,13 @@ export const deviceAnalysisLab: LabDef = {
 
         web01's **Firewall rules (ufw)** are a **host-based firewall**: it runs on the computer it protects and checks every packet that arrives. ufw checks the rules from the top, and the first rule that matches a packet decides. Rule 10 denies everything, so anything the rules above it don't allow is blocked.
 
+        :::guided
         1. Click **web01** on the map and scroll to **Firewall rules (ufw)**.
         2. See which programs are **listening**: waiting for connections on a port. Press **Bigger** on the Toolkit's **Terminal**, then type \`ss -tuln\` and press Enter.
+        :::
+        :::objective
+        Find [[web01]]'s firewall rules. Then find out which programs on it are **listening**: waiting for connections on a port. The command \`ss -tuln\` lists them.
+        :::
 
         Some programs listen only on 127.0.0.1, the server's address for talking to itself. Nothing outside the server can reach those.
       `,
@@ -384,7 +389,12 @@ export const deviceAnalysisLab: LabDef = {
       body: md`
         Before you test a rule, predict it. For each connection below, find the first rule that matches. The direction, the source address, and the port all have to fit. **Anywhere** fits every address.
 
+        :::guided
         Answer the two questions before you press the buttons, so you're predicting. Then press each button and watch the matching row light up in [[web01]]'s rules.
+        :::
+        :::objective
+        Make your predictions first. Then test all four connections below, and check which rule decided each one.
+        :::
 
         - A customer at 198.19.7.44 opens the order page (HTTPS, port 443): [[button:customer]]
         - Jo signs in from the office with SSH (port 22): [[button:jo]]
@@ -439,7 +449,13 @@ export const deviceAnalysisLab: LabDef = {
       body: md`
         Linux servers keep **log files** in /var/log. Each line records one event, starting with the date and time. **/var/log/auth.log** records sign-ins: who, from which address, and whether it worked.
 
-        Open the **Log files** card in the Toolkit and pick **auth.log**. The number at the left of each line is its **row**. On the exam, you cite rows as evidence: you write their row numbers to show where you found something. (Here each failed sign-in writes one line. A real server writes two or three.)
+        :::guided
+        Open the **Log files** card in the Toolkit and pick **auth.log**.
+        :::
+        :::objective
+        Open auth.log and read the weekend's sign-ins.
+        :::
+        The number at the left of each line is its **row**. On the exam, you cite rows as evidence: you write their row numbers to show where you found something. (Here each failed sign-in writes one line. A real server writes two or three.)
 
         Three kinds of lines matter:
 
@@ -449,11 +465,17 @@ export const deviceAnalysisLab: LabDef = {
 
         A **brute-force attack** tries many passwords on one account. A **password spray** is the opposite: one guess on each of many usernames. Each account sees only one wrong password, so a rule like "lock the account after 5 wrong passwords" never starts.
 
-        You can also search from the Terminal. Press **Bigger** on it first. \`grep\` prints the lines of a file that contain some text, and \`-n\` adds the row numbers (the Terminal calls them line numbers):
+        You can also search from the Terminal.
+        :::guided
+        Press **Bigger** on it first. \`grep\` prints the lines of a file that contain some text, and \`-n\` adds the row numbers (the Terminal calls them line numbers):
 
         \`\`\`sh
         grep -n "Failed password" /var/log/auth.log
         \`\`\`
+        :::
+        :::objective
+        Use \`grep\` to list every Failed password line in /var/log/auth.log, with its row number. \`grep\` prints the lines of a file that contain some text, and \`-n\` adds the row numbers (the Terminal calls them line numbers).
+        :::
       `,
       tools: [logs(['auth']), term(['grep', 'tail'])],
       goals: [
@@ -550,11 +572,22 @@ export const deviceAnalysisLab: LabDef = {
 
         ufw changes the rules from the Terminal. Changing them takes administrator rights, so on a real server the command starts with \`sudo\`. (Here it works with or without \`sudo\`.)
 
+        :::guided
         1. Press **Bigger** on the Terminal, so the whole rule list fits. Type \`sudo ufw deny from 203.0.113.77\`. Then type \`ufw status numbered\` to see where the new rule went.
         2. Replay the spray: [[button:spray]]
         3. Read the result under the button. Did your rule stop it?
+        :::
+        :::objective
+        Add a ufw rule that denies 203.0.113.77, then replay the spray. Did your rule stop it? \`ufw deny from\` followed by an address adds a rule that blocks that address, and \`ufw status numbered\` lists the rules with their numbers.
+        :::
 
-        If the spray still got through, the problem is the order of the rules. Delete your rule first: \`ufw delete N\` deletes rule number N. (A real server asks you to confirm a delete with y. This one skips that.) Then \`ufw insert N\` followed by a rule puts it at position N, like \`ufw insert 1 deny from 203.0.113.77\`. Replay the spray again.
+        If the spray still got through, the problem is the order of the rules.
+        :::guided
+        Delete your rule first: \`ufw delete N\` deletes rule number N. (A real server asks you to confirm a delete with y. This one skips that.) Then \`ufw insert N\` followed by a rule puts it at position N, like \`ufw insert 1 deny from 203.0.113.77\`. Replay the spray again.
+        :::
+        :::objective
+        Put your rule where ufw checks it before the rule that lets the spray in. Then replay the spray again. \`ufw delete N\` deletes rule number N, and \`ufw insert N\` followed by a rule puts it at position N.
+        :::
       `,
       tools: [term(['ufw', 'grep', 'tail'])],
       actions: [spray],
@@ -602,9 +635,14 @@ export const deviceAnalysisLab: LabDef = {
 
         **fail2ban** is a small IPS for Linux servers. It reads auth.log as the lines are written. When one address fails to sign in 5 times within 10 minutes, fail2ban adds a ufw rule at the top that blocks that address. It can watch other logs too, like a web or mail server's.
 
+        :::guided
         1. In the **Sign-in defenses** card, turn on **fail2ban**.
         2. Press [[button:bot]].
         3. Read **fail2ban.log**, then **ufw.log**. Then open the **Inspect** tab and find the new rule at the top of web01's firewall rules.
+        :::
+        :::objective
+        With fail2ban running, let the bot attack, and watch fail2ban stop it. Then find the proof in fail2ban.log, in ufw.log, and in [[web01]]'s firewall rules.
+        :::
 
         When fail2ban starts, it reads back through the last 10 minutes of auth.log. Your step 5 replays can show up there as Found lines for 203.0.113.77. If there are 5 or more, fail2ban bans 203.0.113.77 too.
 
@@ -660,13 +698,24 @@ export const deviceAnalysisLab: LabDef = {
       id: 'keys',
       title: 'Another countermeasure',
       body: md`
-        fail2ban counts failures from each address. But [[bot]] is part of a **botnet**: thousands of infected computers that take turns, each making only a few guesses. Press [[button:botnet]] once. Each press comes from a new address and makes 3 guesses, under fail2ban's limit of 5.
+        fail2ban counts failures from each address. But [[bot]] is part of a **botnet**: thousands of infected computers that take turns, each making only a few guesses.
+        :::guided
+        Press [[button:botnet]] once. Each press comes from a new address and makes 3 guesses, under fail2ban's limit of 5.
+        :::
+        :::objective
+        Let the botnet try once, and see what fail2ban does. Each try comes from a new address and makes 3 guesses, under fail2ban's limit of 5.
+        :::
 
         A **countermeasure** is anything that defends against an attack. The strongest one here takes away what the attack needs: passwords. Jo and Bayline Farms already sign in with keys, so nobody needs a password to reach this server.
 
+        :::guided
         1. In the **Sign-in defenses** card, turn off **Allow password sign-in**.
         2. Press [[button:botnet]] one more time. Scroll to the bottom of auth.log and read the new lines.
         3. Check that Jo can still get in: [[button:jo]]
+        :::
+        :::objective
+        Make [[web01]] stop taking passwords. Then let the botnet try again, and read the new lines in auth.log. Make sure Jo can still get in.
+        :::
 
         Turning off password sign-in makes sshd reload its settings: that's the "Received SIGHUP" line. After that, each try ends with [preauth]: sshd closed the connection before anyone signed in, without checking a password. (root shows "authenticating user" because it's a real account, and the others show "invalid user".)
 
@@ -732,10 +781,17 @@ export const deviceAnalysisLab: LabDef = {
         2. Remote administration (SSH, remote desktop, screen sharing) is allowed only from the office network, 192.0.2.0/24.
         3. Files from outside the office move only over encrypted connections: SFTP (file transfer over SSH), never FTP. Bayline Farms uploads its nightly order file this way.
 
-        Compare the policy with [[web01]]'s rules. Press **Bigger** on the Terminal, then type \`ufw status numbered\` to list them.
+        Compare the policy with [[web01]]'s rules.
+        :::guided
+        Press **Bigger** on the Terminal, then type \`ufw status numbered\` to list them.
+        :::
+        :::objective
+        List them, with their numbers.
+        :::
 
         Then fix two of them:
 
+        :::guided
         1. **SSH from the office only.** Delete the rule that allows 22/tcp from Anywhere. Insert this in its place, using its old number for N:
 
            \`\`\`sh
@@ -743,12 +799,29 @@ export const deviceAnalysisLab: LabDef = {
            \`\`\`
 
         2. **No FTP.** Delete the rule that allows 21/tcp.
+        :::
+        :::objective
+        1. **SSH from the office only.** Replace the rule that lets SSH in from Anywhere with one that lets it in only from the office network, at the same number.
+        2. **No FTP.** Remove the rule that lets FTP in.
+
+        To allow one network on one port, the command looks like \`ufw insert N allow from NETWORK to any port PORT proto tcp\`, with your own values for N, NETWORK, and PORT.
+        :::
 
         Rule numbers change after every delete, so run \`ufw status numbered\` again before each command.
 
+        :::guided
         Answer the prediction question before you test. Then test: [[button:jo]] [[button:vendor]]
+        :::
+        :::objective
+        Predict who loses access before you test the new rules.
+        :::
 
+        :::guided
         If a test fails, add one more rule above the final DENY: use the same command as the office rule, with the final DENY's number for N and the network that lost access in place of 192.0.2.0/24. The failed test names that network.
+        :::
+        :::objective
+        If a test fails, let the network that lost access back in, above the final DENY. The failed test names that network.
+        :::
       `,
       tools: [term(['ufw', 'ss', 'grep', 'tail'])],
       actions: [jo, vendor],
@@ -860,7 +933,13 @@ export const deviceAnalysisLab: LabDef = {
       title: 'Optional extra challenge: Close the remote desktop hole',
       extra: true,
       body: md`
-        Point 2 of the co-op's policy covers remote desktop too, but the rule allowing 3389/tcp from Anywhere is still there. Change the rules so remote desktop is closed to the internet. (Press **Bigger** on the Terminal to see the whole list.) Then test it: [[button:scan-rdp]]
+        Point 2 of the co-op's policy covers remote desktop too, but the rule allowing 3389/tcp from Anywhere is still there. Change the rules so remote desktop is closed to the internet.
+        :::guided
+        (Press **Bigger** on the Terminal to see the whole list.) Then test it: [[button:scan-rdp]]
+        :::
+        :::objective
+        Then test that it is closed.
+        :::
 
         This challenge earns no points. Hand in your work again when you're done so your teacher sees it.
       `,

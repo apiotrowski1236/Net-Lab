@@ -31,6 +31,10 @@ Register the lab in `src/labs/index.ts`: import it, put it in `LABS` in CED orde
   - Step 1 is a tour: click devices, one easy question. In the first lab it also teaches the app.
   - The last two steps are a reflection (text question, `minWords` about 40) and `kind: 'submit'`. Copy these from build-network or home-network.
   - Optional steps go after the submit step, with `extra: true` and a title that starts `Optional extra challenge: `. They earn no points. The school doesn't allow awarding extra credit, so never write "extra credit" or "bonus" anywhere, including plans and handouts.
+- **Step-by-step hints**: every cybersecurity lab has a **Step-by-step hints** switch above the step (on by default, saved in the student's profile as `hints`).
+  - In each body, wrap the click-by-click how (which tab, button, field, filter, what to type, in what order) in a `:::guided` block, and follow it with a `:::objective` block: one or two sentences on what to get done, naming devices with chips but not the clicks. Each fence sits on its own line at the body's indentation.
+  - On shows the guided blocks; off shows the objective blocks and hides goal `hint`s. Text outside the blocks (story, ideas, definitions, facts the task needs) shows either way. Goals, questions, and checks are the same in both.
+  - `withHints(body, on)` and `hintBlocks(body)` are in `src/labs/md.ts`. `src/labs/hints.test.ts` fails a cyber lab step that has goals but no guided and objective blocks. `src/labs/on-path` is the model.
 - **Goals**: `{ id, label, hint?, check({ sim, ev, since }) }`.
   - A goal latches once true. Check network state and events, never button presses.
   - Helpers in `src/labs/helpers.ts`: `inspected(id)`, `openedFrame(pred)`, `openedLog(pred)`, `happened(sim, since, pred)`, `loggedSince`, `capturedSince`, `pageSince`.

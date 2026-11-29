@@ -16,6 +16,9 @@ import { hasEndpoint } from '../store/outbox';
 import { OverrideDialog } from './Override';
 import { debug } from './debug';
 import { guideHref } from '../routes';
+import { hasHintToggle, withHints } from '../labs/md';
+import { hintsOn } from '../store/profile';
+import { HintSwitch } from './HintSwitch';
 
 // ---------------------------------------------------------------------------
 // Markdown body with device chips
@@ -449,8 +452,14 @@ export function LessonPanel({
     for (const d of Object.values(session.sim.devices)) out[d.id] = d.label;
     return out;
   }, [session.sim]);
+  // Step-by-step hints: what to click and in what order, or (off) the step's objective.
+  const toggle = useMemo(() => hasHintToggle(session.lab), [session.lab]);
+  const hints = !toggle || hintsOn();
+  const body = withHints(step.body, hints);
+  // The switch shows on the steps it changes: their text, or a goal's Hint.
+  const switchable = toggle && (body !== withHints(step.body, !hints) || !!step.goals?.some((g) => g.hint));
   // A button the instructions already show ([[button:id]]) isn't repeated under them.
-  const rowActions = (step.actions ?? []).filter((a) => !step.body.includes(`[[button:${a.id}]]`));
+  const rowActions = (step.actions ?? []).filter((a) => !body.includes(`[[button:${a.id}]]`));
   const actionLabels = useMemo<MdActions>(() => ({ labels: Object.fromEntries((step.actions ?? []).map((a) => [a.id, a.label])), live: true }), [step]);
 
   useEffect(() => {
@@ -547,6 +556,7 @@ export function LessonPanel({
       </div>
 
       <div class="lesson-scroll" ref={scroller}>
+        {switchable && <HintSwitch on={hints} />}
         {session.replayWarning && <div class="callout warn small">{session.replayWarning}</div>}
         {reviewing && (
           <div class="callout info small review-banner">
@@ -589,7 +599,7 @@ export function LessonPanel({
           {step.title}
         </h2>
         {step.extra && <ExtraChallengeBanner session={session} />}
-        <Prose src={step.body} labels={labels} onDevice={onDevice} actions={actionLabels} onAction={press} />
+        <Prose src={body} labels={labels} onDevice={onDevice} actions={actionLabels} onAction={press} />
 
         {captureTool && (
           // Keyboard users: the capture controls are many Tab presses away, past the map.
@@ -629,7 +639,7 @@ export function LessonPanel({
                     <span class="goal-box">{done && <Icon name="check" size={14} />}</span>
                     <span class="goal-text">
                       <Prose src={g.label} labels={labels} onDevice={onDevice} />
-                      {!done && g.hint && (
+                      {!done && hints && g.hint && (
                         <details class="hint">
                           <summary>
                             <Icon name="hint" size={13} /> Hint

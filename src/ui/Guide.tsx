@@ -5,6 +5,9 @@ import { isLesson, isWorksheet, type LabDef, type StepDef, type ToolSpec } from 
 import { Icon } from './icons';
 import { renderMarkdown, type MdActions } from './markdown';
 import { DEMO_NAME } from './demos/registry';
+import { hasHintToggle, withHints } from '../labs/md';
+import { hintsOn } from '../store/profile';
+import { HintSwitch } from './HintSwitch';
 
 const TOOL_NAME: Record<ToolSpec['kind'], string> = {
   sniffer: 'Packet capture',
@@ -79,6 +82,9 @@ export function Guide({ lab }: { lab: LabDef }) {
   const steps = lab.steps.filter((s) => s.kind !== 'submit');
   // An answer sheet's sections are lettered in their titles ("A. Examine the Recon File"), and its questions numbered like the handout.
   const sheet = isWorksheet(lab);
+  // The guide follows the lesson's step-by-step hints switch, so a teacher can print either version.
+  const toggle = useMemo(() => hasHintToggle(lab), [lab]);
+  const hints = !toggle || hintsOn();
 
   return (
     <div class="guide">
@@ -86,6 +92,7 @@ export function Guide({ lab }: { lab: LabDef }) {
         <a class="btn ghost small" href={labHref(lab.id)}>
           <Icon name="chevronLeft" size={14} /> {sheet ? 'Open the answer sheet' : isLesson(lab) ? 'Open the lesson' : 'Open the lab'}
         </a>
+        {toggle && <HintSwitch on={hints} />}
         <button class="btn small" onClick={() => window.print()}>
           <Icon name="print" size={14} /> Print
         </button>
@@ -131,7 +138,7 @@ export function Guide({ lab }: { lab: LabDef }) {
           <h2>
             {!sheet && <span class="guide-num">{i + 1}</span>} {s.title}
           </h2>
-          <Md src={s.body} labels={labels} actions={{ labels: Object.fromEntries((s.actions ?? []).map((a) => [a.id, a.label])), live: false }} />
+          <Md src={withHints(s.body, hints)} labels={labels} actions={{ labels: Object.fromEntries((s.actions ?? []).map((a) => [a.id, a.label])), live: false }} />
 
           {!!(s.actions?.length || stepTools(s).length || s.demos?.length) && (
             <div class="guide-extras">
@@ -162,7 +169,7 @@ export function Guide({ lab }: { lab: LabDef }) {
                     <span class="guide-box" aria-hidden="true" />
                     <div>
                       <Md src={g.label} labels={labels} />
-                      {g.hint && (
+                      {hints && g.hint && (
                         <div class="guide-hint">
                           <b>Hint:</b> <Md src={g.hint} labels={labels} />
                         </div>

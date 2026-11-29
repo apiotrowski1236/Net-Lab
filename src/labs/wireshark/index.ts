@@ -104,7 +104,14 @@ export const wiresharkLab: LabDef = {
 
         Capturing other people's traffic without permission breaks school rules and the law.
 
-        Your teacher asked you to install Wireshark before class. Open it, then open its **About** window: **Help > About Wireshark** on Windows, or **Wireshark > About Wireshark** on a Mac.
+        Your teacher asked you to install Wireshark before class.
+        :::guided
+        Open it, then open its **About** window: **Help > About Wireshark** on Windows, or **Wireshark > About Wireshark** on a Mac.
+        :::
+        :::objective
+
+        Open Wireshark, and find out which version you have.
+        :::
 
         **Not installed yet?** Download it from **wireshark.org** only.
 
@@ -160,9 +167,14 @@ export const wiresharkLab: LabDef = {
       body: md`
         When Wireshark opens, it lists your computer's **interfaces**: its network connections, like Wi-Fi. Next to each is a small line. A moving line means packets are going by.
 
+        :::guided
         1. Double-click **Wi-Fi**. On a Mac it may say **Wi-Fi: en0**. If your computer uses a network cable, pick **Ethernet**. Packets start filling the list.
         2. Wait about 30 seconds. Don't touch the computer.
         3. Press **Stop**, the red square at the top left.
+        :::
+        :::objective
+        Capture about 30 seconds of traffic on your Wi-Fi interface (or Ethernet, if you use a cable) without touching the computer. Then stop the capture.
+        :::
 
         You didn't do anything, but your computer still sent and received packets. Apps check for messages and updates in the background, and other devices on the Wi-Fi send some packets to everyone.
 
@@ -231,16 +243,26 @@ export const wiresharkLab: LabDef = {
 
         **1. Find your IP address** in your computer's settings:
 
+        :::guided
         - **Windows**: press the Windows key, type **cmd**, and press Enter. In the black window (**Command Prompt**), type \`ipconfig\` and press Enter. Under **Wireless LAN adapter Wi-Fi**, find **IPv4 Address**.
         - **Mac**: open **System Settings**, then **Wi-Fi**. Press **Details** next to your network, then **TCP/IP**. Find **IP address**.
+        :::
+        :::objective
+        On Windows, the command \`ipconfig\` in **Command Prompt** shows it as **IPv4 Address**. On a Mac, find it in your Wi-Fi network's details in **System Settings**.
+        :::
 
         Keep that window open. You'll need it again.
 
         **2. Find your MAC address** in Wireshark, inside a packet your computer sent:
 
+        :::guided
         - Click the **filter bar** above the packet list. Type \`ip.src == 192.0.2.25\` with your own IP address in place of 192.0.2.25, and press Enter. The bar turns green, and the list shows only packets from your computer. (A red bar means a typo.)
         - Click any packet. Its layers show in the pane under the list. Click the arrow next to **Ethernet II** to open it.
         - Right-click **Source** (on a Mac, you can also hold Control and click). Choose **Copy**, then **Value**: that gives the whole address, without the card maker's name in front. (A Mac may show no maker name at all. That's fine.)
+        :::
+        :::objective
+        Filter for the packets your computer sent: \`ip.src ==\` and then your IP address. Then copy the whole MAC address from the **Source** line of one packet's **Ethernet II** layer, without the card maker's name in front.
+        :::
       `,
       demos: [
         pic(
@@ -330,11 +352,16 @@ export const wiresharkLab: LabDef = {
       body: md`
         To reach wikipedia.org, your computer needs its IP address. It asks a **DNS server**, which turns names into addresses. You'll make your computer ask, and catch the question and the answer.
 
+        :::guided
         1. Press the blue shark fin (**Start**) at the top left to start a new capture. When Wireshark asks whether to save the old one, choose **Continue without Saving**.
         2. In Command Prompt (Windows) or Terminal (Mac), type \`nslookup wikipedia.org\` and press Enter. It prints the address it got. (To open Terminal on a Mac, press Command and the space bar, type **Terminal**, and press Enter.)
         3. Press **Stop**. Type \`dns\` in the filter bar and press Enter.
         4. Find the **response**: its Info starts with **Standard query response** and ends with an address with dots. Skip any that say **No such name**: Windows sometimes first tries a longer name, like wikipedia.org.school.example.
         5. Right-click that row. Choose **Copy**, then **Summary as Text**. Paste it below.
+        :::
+        :::objective
+        In a new capture, catch your computer looking up wikipedia.org: run \`nslookup wikipedia.org\` in Command Prompt or Terminal. Find the DNS server's response that ends with an address with dots, not one that says **No such name**, and paste its summary below.
+        :::
 
         DNS sends each question and answer in one **UDP** packet: UDP sends a packet without opening a connection first. The number after **Standard query**, like ${PIC.txid}, is the lookup's **Transaction ID**. The question and its answer have the same one.
       `,
@@ -419,11 +446,16 @@ export const wiresharkLab: LabDef = {
       body: md`
         Most websites use **HTTPS**, which locks what they send. A few still use plain **HTTP**, with no lock. **neverssl.com** uses plain HTTP on purpose: people use it to test networks.
 
+        :::guided
         1. Start a new capture (**Continue without Saving**).
         2. In the browser on the computer running Wireshark, go to \`http://neverssl.com\`. Type the http:// part too. If the browser warns that the site isn't secure, choose to continue to the site. The page then moves you to a new, made-up name, like calmquietmorning.neverssl.com.
         3. When the page has loaded, press **Stop**. Filter \`http\`. (Nothing shows? Load the page again while capturing.)
         4. Find a **GET** request: your browser asking for a page. Any GET works. Right-click it, choose **Copy**, then **Summary as Text**, and paste it below.
         5. Click the same row. Open **Hypertext Transfer Protocol** in the pane under the list. Find the **Host** line: the name of the site the browser asked for. It may be neverssl.com or the made-up name. (The \`\\r\\n\` at the end only marks the end of the line.)
+        :::
+        :::objective
+        Capture your browser loading \`http://neverssl.com\` (type the http:// part too). Paste the summary of a **GET** request, your browser asking for a page. Then find that request's **Host** line: the name of the site the browser asked for.
+        :::
       `,
       demos: [
         pic(
@@ -509,7 +541,14 @@ export const wiresharkLab: LabDef = {
 
         Each TCP packet names two **ports**. A port says which program on a computer the packet is for. Web servers listen on port 80 for HTTP. Your computer picks a big temporary port for each connection, so the replies find their way back to it.
 
-        Use the same capture. Filter \`tcp.port == 80\`. Wireshark writes the ports in Info with an arrow: **52114 → 80** means from port 52114 to port 80. Copy each packet's summary, the way you did in the last step.
+        :::guided
+        Use the same capture. Filter \`tcp.port == 80\`.
+        :::
+        :::objective
+        In the same capture, find the handshake for your connection to port 80. The filter \`tcp.port == 80\` shows only that port's packets.
+
+        :::
+        Wireshark writes the ports in Info with an arrow: **52114 → 80** means from port 52114 to port 80. Copy each packet's summary, the way you did in the last step.
       `,
       demos: [
         pic('shake', 'The handshake', HANDSHAKE, 'The port numbers in your capture will be different.'),
@@ -570,11 +609,16 @@ export const wiresharkLab: LabDef = {
       body: md`
         **HTTPS** is HTTP inside **TLS** (Transport Layer Security), which **encrypts** it: it scrambles the page so only your browser and the server can read it. But first the browser has to say which site it wants. Its first TLS message, the **Client Hello**, carries the site's name.
 
+        :::guided
         1. Start a new capture (**Continue without Saving**).
         2. In the browser on the computer running Wireshark, go to \`https://www.wikipedia.org\`.
         3. When it loads, press **Stop**. Filter \`tls.handshake.type == 1\`. Type 1 means Client Hello, so the list shows every site your browser said hello to.
         4. Find the one whose Info says \`Client Hello (SNI=www.wikipedia.org)\`. **SNI** stands for Server Name Indication: the site's name. Copy its summary.
         5. Filter \`tls\`. Click a row whose Info says **Application Data**, and open **Transport Layer Security**. You'll see **Encrypted Application Data**: the locked page.
+        :::
+        :::objective
+        Capture your browser opening \`https://www.wikipedia.org\`. The filter \`tls.handshake.type == 1\` lists every Client Hello: paste the summary of the one with \`SNI=www.wikipedia.org\`. (**SNI** stands for Server Name Indication: the site's name.) Then find the locked page inside an Application Data packet.
+        :::
 
         **If you see QUIC** in the Protocol column: **QUIC** is another way browsers send locked web traffic.
 
@@ -674,11 +718,23 @@ export const wiresharkLab: LabDef = {
       body: md`
         Your computer shares the school Wi-Fi with dozens of others. Does your capture show their traffic? Count to find out. Use the capture you have open, from the last step.
 
+        :::guided
         1. Read **Packets:** in the status bar: the whole capture.
         2. Filter \`ip.addr == 192.0.2.25\`, with your address from step 3 in place of 192.0.2.25. This shows every packet to or from your computer. Read **Displayed:**.
         3. Filter \`!(ip.addr == 192.0.2.25)\`, again with your address. The \`!\` means "not". Read **Displayed:** again.
+        :::
+        :::objective
+        Count three things with the status bar and two filters: every packet in the capture, the packets to or from your computer's IP address, and all the others. In a filter, \`!\` means "not".
+        :::
 
-        Click a few packets in the second list. Many are sent to every device (**broadcast**) or to a group of devices (**multicast**). This list can also hold some of your own packets: **IPv6** ones, with long addresses and colons, because \`ip.addr\` only matches addresses with dots.
+        :::guided
+        Click a few packets in the second list.
+        :::
+        :::objective
+        Look inside a few of the others.
+
+        :::
+        Many are sent to every device (**broadcast**) or to a group of devices (**multicast**). This list can also hold some of your own packets: **IPv6** ones, with long addresses and colons, because \`ip.addr\` only matches addresses with dots.
 
         None of them is a classmate's web page. Your Wi-Fi card keeps only packets for your computer, for everyone, or for a group, and drops the rest. On most school networks, each device's Wi-Fi traffic is also locked with its own key.
       `,
@@ -738,7 +794,14 @@ export const wiresharkLab: LabDef = {
       body: md`
         You captured your own traffic and read real packets: DNS, HTTP, TCP, and TLS.
 
-        Your capture also holds other devices' broadcasts, so don't keep it. When you finish the lab (and any optional extra challenge), quit Wireshark: **File > Quit** on Windows, **Wireshark > Quit Wireshark** on a Mac. When it asks whether to save, choose **Quit without Saving**.
+        Your capture also holds other devices' broadcasts, so don't keep it.
+        :::guided
+        When you finish the lab (and any optional extra challenge), quit Wireshark: **File > Quit** on Windows, **Wireshark > Quit Wireshark** on a Mac. When it asks whether to save, choose **Quit without Saving**.
+        :::
+        :::objective
+
+        When you finish the lab and any optional extra challenge, quit Wireshark without saving the capture.
+        :::
       `,
       demos: [pic('unsaved', 'When you quit', UNSAVED, 'Wireshark asks this when a capture has not been saved.')],
       questions: [
@@ -773,9 +836,14 @@ export const wiresharkLab: LabDef = {
 
         Find its address in the window from step 3. On Windows, \`ipconfig\` shows it as **Default Gateway**. On a Mac, the TCP/IP window shows it as **Router**.
 
+        :::guided
         1. Open Wireshark again if you closed it, and start a capture on Wi-Fi (**Continue without Saving**, if it asks).
         2. **Windows**: in Command Prompt, type \`ping 192.0.2.1\` with your router's address in place of 192.0.2.1. **Mac**: in Terminal, type \`ping -c 4 192.0.2.1\` the same way. Either one sends four pings.
         3. When it finishes, press **Stop**. Filter \`icmp\`.
+        :::
+        :::objective
+        Capture while you ping your router four times: \`ping\` and its address on Windows, or \`ping -c 4\` and its address on a Mac. Then show only the ICMP packets.
+        :::
 
         Each **Echo (ping) request** from your computer should get an **Echo (ping) reply** from the router. If the command says **Request timed out** (Windows) or **Request timeout** (Mac), the network blocks pings. Then copy a request instead. Its Info ends with **(no response found!)**.
       `,
@@ -864,9 +932,14 @@ export const wiresharkLab: LabDef = {
       body: md`
         Every web request carries a **User-Agent** line: your browser telling the site what it is. With HTTPS only the site reads it. With plain HTTP, anyone who sees the packets can read it too.
 
+        :::guided
         1. Open Wireshark again if you closed it, and start a capture on Wi-Fi (**Continue without Saving**, if it asks).
         2. Go to \`http://neverssl.com\` again. When it loads, press **Stop**, and filter \`http\`.
         3. Click a GET request and open **Hypertext Transfer Protocol**, as in step 5. Right-click the **User-Agent** line, choose **Copy**, then **Value**.
+        :::
+        :::objective
+        In a new capture of \`http://neverssl.com\`, find a GET request and copy the value of its User-Agent line.
+        :::
 
         Nearly every browser's line also names other browsers, for old reasons. To tell which one yours is: Edge adds **Edg**, Firefox says **Firefox**, Chrome says **Chrome** without Edg, and Safari says **Safari** without Chrome. On Windows 11 it still says Windows NT 10.0. On a Mac it says Intel Mac OS X 10_15_7, even on newer Macs.
 

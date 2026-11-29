@@ -128,7 +128,13 @@ export const firewallLab: LabDef = {
 
         A **server** is a computer that runs programs other computers connect to. Each program waits on a numbered **port**, like an apartment number on a building. 10.0.1.10 port 443 means "the web app on the web server."
 
-        Click [[web]] and [[files]]. Read each one's **Open ports**. (The **Addresses** table uses "port" for the network plug, like eth0. This lab is about the numbered ports.)
+        :::guided
+        Click [[web]] and [[files]]. Read each one's **Open ports**.
+        :::
+        :::objective
+        Find out which numbered ports are open on [[web]] and on [[files]].
+        :::
+        (The **Addresses** table uses "port" for the network plug, like eth0. This lab is about the numbered ports.)
 
         Two new firewalls have arrived: [[fwA]] and [[fwB]]. They aren't plugged in yet.
       `,
@@ -163,9 +169,14 @@ export const firewallLab: LabDef = {
 
         A **port scan** sends a **ping** (a short "are you there?" message) to each address in a network. It also tries common ports at each address to see which programs answer.
 
+        :::guided
         1. In the **Port scanner**, scan the server network: \`${SERVER_NET}\`. The **/24** means every address from 10.0.1.1 to 10.0.1.254.
         2. Scan the staff network: \`${STAFF_NET}\`.
         3. The file server has port 445 open for file sharing. Press **Connect** next to it.
+        :::
+        :::objective
+        Map the hospital from the internet. Scan the server network, \`${SERVER_NET}\`, and the staff network, \`${STAFF_NET}\`. The **/24** means every address from 10.0.1.1 to 10.0.1.254. Then use what you find to get into file sharing on [[files]], port 445.
+        :::
 
         The scan also finds routers. 10.0.1.1 belongs to the hospital's **ISP** (internet service provider), the company that connects it to the internet. 10.0.1.2 and 10.0.2.1 are both the hospital's own router: a router has an address on each network it joins. (The scanner skips addresses no computer uses. A real hospital would also hide these addresses from the internet, which this lab skips.)
       `,
@@ -233,7 +244,12 @@ export const firewallLab: LabDef = {
         - [[fwA]] goes at the **internet edge**, where every packet between the internet and the hospital passes.
         - [[fwB]] goes between the web server's network and the staff network.
 
+        :::guided
         Use **Place firewalls** in the Toolkit to put each one into a cable. After each try, the tool says what that spot protects. Try a few.
+        :::
+        :::objective
+        Put each firewall into the cable the plan calls for. Try a few spots first: after each try, you see what that spot protects.
+        :::
 
         Each firewall has two sides. Its **outside** faces the internet. A packet arriving from outside is going **in**. A packet from the other side is going **out**.
       `,
@@ -277,11 +293,21 @@ export const firewallLab: LabDef = {
       id: 'first-rule',
       title: 'The first rule',
       body: md`
+        :::guided
         Click [[fwA]] and read its rulebook. Rule 1 lets hospital computers start conversations going out. No rule lets anything in. Press **Patient books an appointment** and watch it stop at Firewall A.
+        :::
+        :::objective
+        Read [[fwA]]'s rulebook. Rule 1 lets hospital computers start conversations going out. No rule lets anything in. Find out what that means for a patient who tries to book an appointment.
+        :::
 
         The firewall reads its rules from the top. The **first rule that matches** a packet decides. A packet that matches no rule is denied. That's the **implicit deny**: an unwritten last rule at the bottom of every rulebook. A list of rules like this is an **access control list** (ACL).
 
+        :::guided
         Press **Add a rule** and make it: **ALLOW**, **in**, **TCP**, from **any**, to **${WEB}**, port **443**. Put 443 in the port box after "to", and leave the port after "from" as **any**. Then test all three buttons.
+        :::
+        :::objective
+        Add one rule to [[fwA]] that lets anyone on the internet reach the web app on [[web]], ${WEB}. The web app uses HTTPS: TCP, port 443. Then test it: the patient books an appointment, and the attacker's SSH and ping are still blocked.
+        :::
 
         Firewall A is **stateful**: it remembers each conversation it lets through, and lets that conversation's replies back.
       `,
@@ -339,9 +365,14 @@ export const firewallLab: LabDef = {
         - DENY in TCP from any to any: block every other TCP connection coming in.
         - ALLOW in TCP from 198.51.100.0/24 to ${WEB} port 22: the clinic's SSH.
 
+        :::guided
         Press **Clinic admin logs in with SSH**. It fails. The line under the buttons says which rule blocked it.
 
         Fix the rulebook by moving a rule with the arrows. Keep both of the coworker's rules. Then test the clinic and the attacker again.
+        :::
+        :::objective
+        Find out which rule blocks the clinic's SSH login. Then fix [[fwA]]'s rulebook so the clinic gets in and the attacker's SSH stays blocked. Keep both of the coworker's rules.
+        :::
       `,
       setup: (sim) => {
         placeBoth(sim);
@@ -394,7 +425,13 @@ export const firewallLab: LabDef = {
         1. Staff computers (\`${STAFF_NET}\`) may start conversations going out, with any protocol.
         2. Nothing may start a conversation into the staff network. Not the internet, and not the web server.
 
-        Firewall B's outside is the side toward the web server and the internet. So a packet from the nurse station crosses it going **out**. Write the rule for requirement 1. Requirement 2 needs no rule: the implicit deny covers it. Firewall B is stateful too, so replies come back in. Then test the buttons.
+        Firewall B's outside is the side toward the web server and the internet.
+        :::guided
+        So a packet from the nurse station crosses it going **out**. Write the rule for requirement 1. Requirement 2 needs no rule: the implicit deny covers it. Firewall B is stateful too, so replies come back in. Then test the buttons.
+        :::
+        :::objective
+        Make [[fwB]] meet both requirements. Firewall B is stateful too, so replies come back in. Then test it: the nurse station reaches the web app and the internet, and the web server can't reach the records.
+        :::
       `,
       setup: (sim) => placeBoth(sim),
       focus: ['fwB', 'nurse', 'files'],
@@ -457,9 +494,21 @@ export const firewallLab: LabDef = {
       body: md`
         These firewalls write a **log**: a line for each packet they deny. Defenders read logs to spot attacks.
 
-        Use [[attacker]]'s **Port scanner** again. Scan \`${SERVER_NET}\` and \`${STAFF_NET}\` again. In step 2 these scans found every computer, and port 445 on the file server. See what they find now. (10.0.1.1 still answers. It's the ISP's router, outside Firewall A.)
+        :::guided
+        Use [[attacker]]'s **Port scanner** again. Scan \`${SERVER_NET}\` and \`${STAFF_NET}\` again.
+        :::
+        :::objective
+        As [[attacker]], scan both hospital networks again: \`${SERVER_NET}\` and \`${STAFF_NET}\`.
+        :::
+        In step 2 these scans found every computer, and port 445 on the file server. See what they find now. (10.0.1.1 still answers. It's the ISP's router, outside Firewall A.)
 
-        Then open the **Logs** tab and click a DENY line from the attacker, ${ATTACKER}, in Firewall A's log. In a line's details, **src** is where the packet came from and **dst** is where it was going. **sport** and **dport** are the ports at each end. In \`${ATTACKER}:49236 -> ${FILES}:445\`, the packet came from port 49236 and was going to port 445.
+        :::guided
+        Then open the **Logs** tab and click a DENY line from the attacker, ${ATTACKER}, in Firewall A's log.
+        :::
+        :::objective
+        Then find a line in Firewall A's log where it denied the attacker, ${ATTACKER}, and open it.
+        :::
+        In a line's details, **src** is where the packet came from and **dst** is where it was going. **sport** and **dport** are the ports at each end. In \`${ATTACKER}:49236 -> ${FILES}:445\`, the packet came from port 49236 and was going to port 445.
       `,
       setup: (sim) => placeBoth(sim),
       focus: ['attacker', 'fwA'],
