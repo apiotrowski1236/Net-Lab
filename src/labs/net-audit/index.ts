@@ -98,7 +98,13 @@ export const netAuditLab: LabDef = {
         - **When:** today, 09:00 to 17:00.
         - **Not allowed:** changing donor records, or testing anything outside the list.
 
-        Your audit laptop, [[auditor]], is already plugged into the office switch. Look around first. Click [[router]], then [[fileserver]], then [[wap]]. Read the top of each panel: what the device is and what it does. You can skip the tables for now. Later steps point you to the parts you need.
+        Your audit laptop, [[auditor]], is already plugged into the office switch. Look around first.
+        :::guided
+        Click [[router]], then [[fileserver]], then [[wap]]. Read the top of each panel: what the device is and what it does. You can skip the tables for now. Later steps point you to the parts you need.
+        :::
+        :::objective
+        Find out what [[router]], [[fileserver]], and [[wap]] are, and what each one does.
+        :::
 
         > Everything in this lab happens inside a simulation. Running a vulnerability scanner against a network you do not own or have written permission to test is illegal.
       `,
@@ -130,9 +136,14 @@ export const netAuditLab: LabDef = {
       body: md`
         An **automated vulnerability scanner** looks for known weaknesses on a network. It sends small test messages, called **probes**, to every device. It checks which devices answer, which services each one runs, and whether their settings are safe. Then it writes a **report**: each weakness (a **finding**), its **severity** (how serious it is), and a suggested fix.
 
+        :::guided
         1. Open the **Toolkit** tab and press **Run scan** on the scanner.
         2. Watch the probes cross the map from [[auditor]] to each device. The labels that pop up on the map, like ARP, TCP, and "learned a MAC", name network messages and what each device learned. You do not need them for this lab.
         3. Read the report below the scanner. Click a finding to see its evidence and fix.
+        :::
+        :::objective
+        Scan the whole office from [[auditor]]. Then read the evidence and the fix for one of the findings. You can ignore the labels that pop up on the map.
+        :::
       `,
       focus: ['auditor'],
       open: 'tools',
@@ -176,10 +187,15 @@ export const netAuditLab: LabDef = {
       body: md`
         The report says [[router]] still runs **Telnet**, an old way to log in to a device over the network. The scope letter lets you confirm it. The scanner already found the password: \`admin\` / \`admin\`, the factory default that comes on every router of this model. Default passwords are printed in manuals and posted online, so anyone can look them up.
 
+        :::guided
         1. In the **Toolkit**, turn on **Packet capture** for [[auditor]].
         2. Press **Log in over Telnet**. You sign in to the router.
         3. Open the **Capture** tab and click the Telnet packet you sent. Read the password. The router's reply below it shows its login prompt. On a real router, that prompt comes first.
         4. Press **Log in over SSH** and open that packet. Compare the two.
+        :::
+        :::objective
+        Use [[auditor]] to catch your own Telnet login to [[router]], and find the password in it. Then do the same over SSH, and compare the two packets.
+        :::
 
         **SSH** does the same job as Telnet, but it encrypts the session.
 
@@ -274,7 +290,13 @@ export const netAuditLab: LabDef = {
       id: 'register',
       title: 'Rate the risks',
       body: md`
-        Open the **risk register** in the Toolkit: the auditor's list of every finding and its rating. For each finding, set the **likelihood** and the **impact**. The register combines them into a rating, using the table from the last step.
+        :::guided
+        Open the **risk register** in the Toolkit: the auditor's list of every finding and its rating. For each finding, set the **likelihood** and the **impact**.
+        :::
+        :::objective
+        Fill in the **risk register**, the auditor's list of every finding and its rating: a **likelihood** and an **impact** for each finding.
+        :::
+        The register combines them into a rating, using the table from the last step.
 
         Three findings match examples from the AP Cybersecurity course. Rate them to match:
 
@@ -339,7 +361,12 @@ export const netAuditLab: LabDef = {
       body: md`
         A **control** is anything that lowers a risk. A **managerial control** is a written policy that sets the minimum standard for how devices are set up. The settings that carry it out are **technical controls**.
 
+        :::guided
         First, pick the statements that belong in a **router security policy**. Then click [[router]] to jump to its **Security settings**, apply them, and run the scanner again.
+        :::
+        :::objective
+        Choose what belongs in a **router security policy**. Then make [[router]] follow it, and scan again to prove its login and ping findings are gone.
+        :::
 
         - Turn **Telnet** off and keep **SSH** on.
         - Send **logins** to the **authentication server**, one approved computer (not on this map) that checks every login. That removes the **local account** (a login stored on the router itself) with the factory password.
@@ -391,7 +418,12 @@ export const netAuditLab: LabDef = {
         - **Port security** limits how many devices a port accepts. Here it is one: a second MAC address shuts the port down.
         - **MAC filtering** names which device each port accepts: only the computer plugged in now.
 
+        :::guided
         Pick the statements that belong in a **switch security policy**. Then click [[sw]] to jump to its **Security settings**, turn on port security and MAC filtering, **shut the ports nobody uses**, send **logins** to the **authentication server**, and re-scan.
+        :::
+        :::objective
+        Choose what belongs in a **switch security policy**. Then make [[sw]] follow it, so nobody can join from the lobby jack, and scan again to prove the switch finding is gone.
+        :::
       `,
       focus: ['sw'],
       open: { inspect: 'sw' },
@@ -442,8 +474,13 @@ export const netAuditLab: LabDef = {
       body: md`
         Next is the Wi-Fi, the course's high example. [[wap]] uses **WEP**, an old encryption that a free tool cracks in under a minute. Its signal reaches the parking lot. The office is one flat network, so once someone is on the Wi-Fi they can reach [[fileserver]] and its donor records.
 
+        :::guided
         1. Click [[wap]] and change its security from WEP to **WPA3**, the strongest setting. (WPA2 also clears the finding, if the Wi-Fi password stays long.)
         2. Re-scan.
+        :::
+        :::objective
+        Give [[wap]] encryption that a free tool can't crack, and scan again to prove the high finding is gone. **WPA3** is the strongest setting. WPA2 also clears the finding, if the Wi-Fi password stays long.
+        :::
 
         WPA3 closes the quick way in. The network is still flat, so a break-in could still spread. Splitting it into zones is a separate project: that is **network segmentation**, a later lab.
       `,
@@ -479,9 +516,14 @@ export const netAuditLab: LabDef = {
 
         That makes the laptop a bridge between two networks. The family shares [[homedev]], and it may be infected. Malware on it can reach the laptop, then use the laptop's tunnel to reach the office. (In real life the malware would first break into the laptop. The map skips that step.)
 
+        :::guided
         1. Press **Home device probes the office**. Follow the path with split tunneling on.
         2. Click [[router]] and find **VPN** in its **Security settings**. Turn split tunneling off. Set sign-in to **Password + MFA**: a code from a phone as well as the password, so a stolen password is not enough. The VPN already lets in only the Bookkeeper role.
         3. Press **Home device probes the office** again.
+        :::
+        :::objective
+        First, watch [[homedev]] reach the office through the bookkeeper's tunnel. Then fix the VPN on [[router]]: no split tunneling, and sign-in with **MFA**, a code from a phone as well as the password, so a stolen password is not enough. The VPN already lets in only the Bookkeeper role. Last, prove that the home device can't get in anymore.
+        :::
 
         With split tunneling off, all of the laptop's traffic goes through the tunnel and the office firewall. This VPN also blocks traffic from the home network, so the bridge is gone. This does not help if the laptop itself is infected.
       `,
@@ -532,7 +574,13 @@ export const netAuditLab: LabDef = {
       id: 'rescan',
       title: 'The final re-scan',
       body: md`
-        Run the scanner one last time. The high and moderate findings should be gone. One low finding remains: the Wi-Fi still sends its beacon.
+        :::guided
+        Run the scanner one last time.
+        :::
+        :::objective
+        Prove with one last scan that your fixes worked.
+        :::
+        The high and moderate findings should be gone. One low finding remains: the Wi-Fi still sends its beacon.
 
         You do not have to fix every finding. A **low risk** that costs more to fix than the harm it could cause can be **accepted**: written down, and kept by choice. The beacon is one. The fix would be to hide the Wi-Fi name, but a patient scanner still finds a hidden network, and staff have a harder time joining it.
 

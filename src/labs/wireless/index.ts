@@ -146,7 +146,13 @@ export const wirelessLab: LabDef = {
 
         Right now the network is **open**: no password and no encryption. The radio is turned up high.
 
-        Click [[wap]] and read its Wi-Fi settings. Most of them come up later in the lab. For now, find the network name and the word **Open**. The dashed circle on the map shows how far its signal carries.
+        :::guided
+        Click [[wap]] and read its Wi-Fi settings. Most of them come up later in the lab. For now, find the network name and the word **Open**.
+        :::
+        :::objective
+        Find the network name of [[wap]], and the setting that shows the network is open.
+        :::
+        The dashed circle on the map shows how far its signal carries.
 
         > Everything here is a simulation. In it, the signal fades only with distance. Real walls weaken a signal, sometimes a lot, but they rarely stop it.
       `,
@@ -174,10 +180,15 @@ export const wirelessLab: LabDef = {
       body: md`
         [[mallory]] is parked in the lot with a laptop. In this step you act as Mallory, to see what an open network gives away.
 
+        :::guided
         1. In the **Toolkit**, the **Wi-Fi scanner** is set to Mallory. Press **Scan from Mallory**. She hears the shelter's beacon: its name, that it is open, and a signal weaker than inside the gym but strong enough to use.
         2. Turn on **packet capture** for Mallory.
         3. Press **A family signs in**. The [[phone1]] sends a name and password to the check-in page over plain **HTTP**, which is not encrypted.
         4. Open the **Capture** tab and find the login.
+        :::
+        :::objective
+        Find out what [[mallory]] can hear of the shelter's Wi-Fi from her car. Then catch the login that the [[phone1]] sends to the check-in page over plain **HTTP**, which is not encrypted, and read it.
+        :::
 
         Every Wi-Fi frame reaches every device in range. On an open network nothing is encrypted, so Mallory can read the family's frames even though they weren't sent to her.
 
@@ -222,7 +233,12 @@ export const wirelessLab: LabDef = {
       body: md`
         Shrink the signal so it covers the gym but not the lot.
 
+        :::guided
         Open [[wap]] and lower its **Signal strength**. Watch the dashed circle on the map. You want every family device inside it and [[mallory]]'s car outside it.
+        :::
+        :::objective
+        Change [[wap]] so its reach holds every family device but leaves [[mallory]]'s car outside.
+        :::
 
         If you turn it down too far, some family devices, like the [[phonelot]], drop off. If that happens, turn it back up one level.
 
@@ -261,8 +277,13 @@ export const wirelessLab: LabDef = {
       body: md`
         Some people hide the network name so attackers can't find it. Try it.
 
+        :::guided
         1. Open [[wap]] and turn **Broadcast the name** off. Families still join, because their phones remember the network.
         2. In the Toolkit, scan from [[mallory]] again, and read the row for the shelter network.
+        :::
+        :::objective
+        Stop [[wap]] from announcing its name. Families still join, because their phones remember the network. Then find out whether [[mallory]] can still find the shelter network.
+        :::
 
         The dashed circle shows where a device can join. A scanner also hears weaker signals outside it, so Mallory's scan still picks up the shelter, even though she can't join.
       `,
@@ -296,6 +317,7 @@ export const wirelessLab: LabDef = {
       body: md`
         Now encrypt the traffic. Mallory added a high-gain antenna and is back in range. She also has a **Wi-Fi cracker**, a tool that tries to break a network's passphrase.
 
+        :::guided
         For each setting, open [[wap]], pick it under **Security**, type a passphrase, and press **Save**. Families can't join until a passphrase is saved, and each new one you save reaches them on their own. Then press **Mallory tries to crack it** here.
 
         1. **WEP**, with a short passphrase like \`shelter1\`. WEP is an old, broken lock.
@@ -303,6 +325,10 @@ export const wirelessLab: LabDef = {
         3. **WPA2** with a long passphrase nobody could guess, like four words that have nothing to do with each other. **WPS** is still on. WPS lets a device join with an 8-digit PIN instead of the passphrase.
         4. Turn **WPS** off and crack again.
         5. The PIN gave Mallory your passphrase, so she still gets in. Save a new long passphrase and crack once more.
+        :::
+        :::objective
+        Try Mallory's cracker against each lock on [[wap]], from weak to strong: WEP, WPA2 with a short passphrase, then WPA2 with a long one, first with **WPS** on and then with it off. WPS lets a device join with an 8-digit PIN instead of the passphrase. Once Mallory breaks a lock, she knows its passphrase, so the next lock needs a new one. Families can't join until a passphrase is saved, and each new one you save reaches them on their own.
+        :::
 
         Leave the network with a lock Mallory cannot break, using a passphrase that isn't a common password: **WPA3** (the newest: an attacker cannot test guesses against a recording of a device joining), or WPA2 with a long passphrase. Either way, WPS must be off.
       `,
@@ -350,9 +376,14 @@ export const wirelessLab: LabDef = {
 
         Every network card has a **MAC address**, a hardware address like \`0a:21:fa:00:00:11\` that it sends in every frame.
 
+        :::guided
         1. Open [[wap]] and turn on the **MAC filter**. Only the families' devices may join, so Mallory's laptop is turned away.
         2. Press **Mallory copies the Rivera phone's MAC**. She read an allowed address out of the air and set her card to it. Watch her get back on.
         3. Switch **Who may join** to **Per-user login (EAP)**. Each family signs in to an **authentication server** (a computer that checks accounts) with its own account. The desk makes accounts only for families staying at the shelter, so Mallory, a visitor, has none.
+        :::
+        :::objective
+        Turn Mallory away with a **MAC filter** on [[wap]], so only the families' devices may join. Then find out whether a copied MAC gets her back on. Last, keep her out with a **per-user login** (EAP): each family signs in to an **authentication server** (a computer that checks accounts) with its own account. The desk makes accounts only for families staying at the shelter, so Mallory, a visitor, has none.
+        :::
       `,
       setup: setupWhoJoins,
       focus: ['wap', 'mallory'],
@@ -401,8 +432,13 @@ export const wirelessLab: LabDef = {
 
         The box sends out its own open network. Anyone who joins it lands on the LAN and skips every setting you configured. A box like this, set up by someone who isn't in charge of the network, is a **rogue access point**.
 
+        :::guided
         1. Scan the air from the [[desk]]. You will see a network you never set up, marked **not yours**.
         2. In the Toolkit, use **Cables** to unplug the Unknown box's cable. Leave the Shelter Wi-Fi's cable alone.
+        :::
+        :::objective
+        Find the network you never set up with a scan from the [[desk]]. Then cut the [[rogue]] off the LAN, and keep the [[wap]] connected.
+        :::
       `,
       setup: (sim) => sim.setWifiOff('rogue', false),
       focus: ['rogue', 'desk', 'lansw'],
