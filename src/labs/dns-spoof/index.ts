@@ -115,7 +115,19 @@ export const dnsSpoofLab: LabDef = {
         - [[ns]] is the **authoritative name server** for \`${SITE}\`: the one server that holds the real address for that name.
         - [[grades]] is the real gradebook. [[evil]] belongs to Mallory, the attacker. You will meet it in step 4.
 
-        Click [[resolver]] and find its **DNS cache**, the list of answers it remembers. It is empty, because nobody has looked anything up yet. (The orange **predictable** tag is a weakness you will use in step 5.) Then click [[ns]] and scroll down to **Name server records**.
+        :::guided
+        Click [[resolver]] and find its **DNS cache**, the list of answers it remembers.
+        :::
+        :::objective
+        Look inside [[resolver]] and find its **DNS cache**, the list of answers it remembers.
+        :::
+        It is empty, because nobody has looked anything up yet. (The orange **predictable** tag is a weakness you will use in step 5.)
+        :::guided
+        Then click [[ns]] and scroll down to **Name server records**.
+        :::
+        :::objective
+        Then find the record [[ns]] holds for the gradebook.
+        :::
       `,
       focus: ['alice', 'resolver', 'ns', 'grades'],
       open: { inspect: 'resolver' },
@@ -152,7 +164,12 @@ export const dnsSpoofLab: LabDef = {
 
         > Real DNS asks a couple more servers first (a root server, then a \`.example\` server). This lab shows only the last one.
 
+        :::guided
         Press **Alice opens http://${SITE}** and follow the packets. If they feel slow, press **2×** above the map. Then open [[resolver]] and watch its cache fill in.
+        :::
+        :::objective
+        Have Alice open http://${SITE}. Follow her lookup, and watch [[resolver]]'s cache fill in.
+        :::
       `,
       focus: ['alice', 'resolver', 'ns', 'grades'],
       open: { inspect: 'resolver' },
@@ -191,7 +208,12 @@ export const dnsSpoofLab: LabDef = {
       body: md`
         A little later, Ben opens the same site. Before you press the button, guess: will the resolver ask [[ns]] again?
 
+        :::guided
         Press **Ben opens http://${SITE}** and watch where the question stops.
+        :::
+        :::objective
+        Have Ben open the site, and find out where his question stops.
+        :::
       `,
       focus: ['ben', 'resolver'],
       open: { inspect: 'resolver' },
@@ -226,7 +248,12 @@ export const dnsSpoofLab: LabDef = {
       body: md`
         Now look at it from Mallory's side. Mallory is the attacker, and [[evil]] runs a copy of the gradebook's sign-in page. It looks exactly the same. The only difference is the address: \`${IP.evil}\`, not \`${IP.grades}\`.
 
+        :::guided
         Press **Alice opens ${EVIL_URL}** to open Mallory's page by its address. Compare it with the real gradebook Alice loaded in step 2.
+        :::
+        :::objective
+        Have Alice open Mallory's page by its address, ${EVIL_URL}. Compare it with the real gradebook she loaded in step 2.
+        :::
 
         Nobody types \`${IP.evil}\` into a browser, so the copy does nothing on its own. Mallory needs people to end up there while they think they are at \`${SITE}\`. The resolver's cache can make that happen.
 
@@ -270,7 +297,13 @@ export const dnsSpoofLab: LabDef = {
 
         This resolver's query IDs are **predictable**: it uses only ${GUESSES} ticket numbers, always from the same port. One burst can cover them all.
 
-        Use the **DNS forger** in the Toolkit. Make \`${SITE}\` point at Mallory's address, \`${IP.evil}\`. (A real attacker has to trick a computer in the school into asking for the name. The forger does that part for you.)
+        :::guided
+        Use the **DNS forger** in the Toolkit. Make \`${SITE}\` point at Mallory's address, \`${IP.evil}\`.
+        :::
+        :::objective
+        Forge answers from [[evil]] until [[resolver]] caches \`${SITE}\` at Mallory's address, \`${IP.evil}\`.
+        :::
+        (A real attacker has to trick a computer in the school into asking for the name. The forger does that part for you.)
       `,
       focus: ['evil', 'resolver', 'ns'],
       open: 'tools',
@@ -306,7 +339,13 @@ export const dnsSpoofLab: LabDef = {
       body: md`
         The cache is poisoned. Now everyone who looks up \`${SITE}\` is sent to Mallory. Nobody does anything wrong: they type the real name into the real browser, as always.
 
-        Press both buttons. Watch each request go to [[evil]] instead of [[grades]]. Then click [[evil]] and scroll down to **Stolen passwords**. Mallory's page shows a normal-looking message after it saves the password, so nobody suspects.
+        :::guided
+        Press both buttons. Watch each request go to [[evil]] instead of [[grades]]. Then click [[evil]] and scroll down to **Stolen passwords**.
+        :::
+        :::objective
+        Have Alice and Mr. Ruiz sign in at \`${SITE}\` as usual. Find out where their sign-ins go, and what [[evil]] keeps.
+        :::
+        Mallory's page shows a normal-looking message after it saves the password, so nobody suspects.
 
         (In a real school, every laptop shares the school's one internet address, so Mallory would see that address. The lab shows each laptop's own address to keep it clear.)
       `,
@@ -345,7 +384,13 @@ export const dnsSpoofLab: LabDef = {
       id: 'https',
       title: 'HTTPS says no',
       body: md`
-        Press the button. Alice signs in over **HTTPS** this time. The resolver is still poisoned, so her browser still goes to Mallory.
+        :::guided
+        Press the button.
+        :::
+        Alice signs in over **HTTPS** this time. The resolver is still poisoned, so her browser still goes to Mallory.
+        :::objective
+        Have her sign in, and find out what her browser does when it gets there.
+        :::
 
         An HTTPS site has to show a **certificate**, like an ID card for the site. A company that browsers trust gives it out and **signs** it: it adds a stamp that only that company can make and anyone can check. The certificate names the site it belongs to, and only the real site has the secret **key** that goes with it.
 
@@ -397,9 +442,18 @@ export const dnsSpoofLab: LabDef = {
       body: md`
         Now you are the district's IT team. Nobody notices a poisoning: no alarm goes off, and the people who signed in saw a page that worked. You have to read the logs.
 
+        :::guided
         The **Logs** tab is open. Use its device filter to read one log at a time.
+        :::
 
-        - [[resolver]] keeps a **DNS log**. Find the **notice** line where the record for \`${SITE}\` **changed** to a new address. It ends in \`(was ...)\`. Click it to open it. Note the time, and who the answer says it came from.
+        - [[resolver]] keeps a **DNS log**.
+        :::guided
+        Find the **notice** line where the record for \`${SITE}\` **changed** to a new address. It ends in \`(was ...)\`. Click it to open it.
+        :::
+        :::objective
+        Find the line where the record for \`${SITE}\` changed to a new address, and open it.
+        :::
+        Note the time, and who the answer says it came from.
         - [[grades]], the real gradebook, keeps a **web access log**: one line per visit (\`GET /\` means someone opened the home page). Visits come in steadily, then stop after the time the record changed. A busy site going quiet is the clue.
       `,
       focus: ['resolver', 'grades'],
@@ -440,12 +494,23 @@ export const dnsSpoofLab: LabDef = {
       id: 'fix',
       title: 'Fix it, and keep it fixed',
       body: md`
-        Two jobs: end this poisoning, and stop the next one. Use the **Resolver defenses** card in the Toolkit.
+        Two jobs: end this poisoning, and stop the next one.
+        :::guided
+        Use the **Resolver defenses** card in the Toolkit.
+        :::
+        :::objective
+        Do both on [[resolver]].
+        :::
 
         1. **Flush the cache.** Flushing empties it. Otherwise the poisoned record stays until its TTL runs out.
         2. **Turn on unpredictable query IDs and source ports.** The resolver then picks a random ticket number (out of 65,536) and a random port for every question. A forged burst would have to guess both. Even thousands of guesses almost never match before the real answer arrives.
 
+        :::guided
         Then press **Mallory sends another forged burst**, and send Alice back with **Alice signs in at https://${SITE}**.
+        :::
+        :::objective
+        Then test your defenses: let Mallory try again, and send Alice back to the gradebook over HTTPS.
+        :::
 
         A stronger fix is **DNSSEC**: the name server signs each record, like the certificate in step 7. Only the real name server can make that signature, so the resolver can reject any answer that is not signed, no matter how good the guess.
       `,

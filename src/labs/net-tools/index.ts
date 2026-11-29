@@ -214,7 +214,13 @@ export const netToolsLab: LabDef = {
 
         **The rule: nmap only with written permission.** The first four look at your own computer or ask one question at a time. nmap knocks on the doors of other people's computers. Scanning a network without its owner's written permission can be a crime, even if you mean no harm. Everything in this lab happens inside a simulation.
 
-        Click [[router]]. It connects the library to the internet, and it's the library's **DNS server**: it turns names like catalog.lakeside.example into addresses. Then click [[catalog]] and scroll down to **Open ports**, the doors this server has open. In step 8, nmap finds the same list from outside. (The **Port** column in the Addresses table, like eth0, is a different thing: where a cable plugs in.)
+        :::guided
+        Click [[router]]. It connects the library to the internet, and it's the library's **DNS server**: it turns names like catalog.lakeside.example into addresses. Then click [[catalog]] and scroll down to **Open ports**, the doors this server has open.
+        :::
+        :::objective
+        Look inside [[router]]. It connects the library to the internet, and it's the library's **DNS server**: it turns names into addresses. Then find the list of open ports on [[catalog]].
+        :::
+        In step 8, nmap finds the same list from outside. (The **Port** column in the Addresses table, like eth0, is a different thing: where a cable plugs in.)
       `,
       focus: ['router', 'catalog'],
       goals: [
@@ -257,9 +263,17 @@ export const netToolsLab: LabDef = {
 
         **ping** sends a tiny "are you there?" message, and the other computer sends one back.
 
+        :::guided
         1. The **Terminal**, in the **Toolkit** tab, is already open there. Click [[pc1]] any time to jump back to it.
         2. Type \`ping 10.0.0.1\` and press Enter. That's the library router.
-        3. Then ping [[catalog]] at 10.0.0.20, and watch the map. Before the pings go, **ARP** asks the network "who has 10.0.0.20?" On the map, both computers get a tag that says **learned a MAC**: each now knows the other's hardware address, called a **MAC address**.
+        3. Then ping [[catalog]] at 10.0.0.20, and watch the map.
+        :::
+        :::objective
+
+        Find out whether [[pc1]] can reach the library router (10.0.0.1) and [[catalog]] (10.0.0.20). Watch the map while you test.
+
+        :::
+        Before the pings go, **ARP** asks the network "who has 10.0.0.20?" On the map, both computers get a tag that says **learned a MAC**: each now knows the other's hardware address, called a **MAC address**.
 
         Each reply line shows:
 
@@ -310,8 +324,13 @@ export const netToolsLab: LabDef = {
       body: md`
         People don't type addresses. The public computers open the catalog by its name. Try what they do.
 
+        :::guided
         1. In the Terminal at [[pc1]], type \`ping catalog.lakeside.example\`.
         2. The first line of the output, **Pinging**, shows in square brackets where the name went. Check the last number. (Scroll up in the Terminal if it's out of view.) Compare it with [[catalog]]'s address on the map.
+        :::
+        :::objective
+        From [[pc1]], ping the catalog by its name, catalog.lakeside.example. Find out which address the name leads to, and compare it with [[catalog]]'s address on the map.
+        :::
       `,
       focus: ['pc1', 'catalog'],
       open: 'tools',
@@ -352,11 +371,16 @@ export const netToolsLab: LabDef = {
       body: md`
         A ping by name has two parts. First the computer asks a **DNS server** which address goes with the name. Then it pings that address. **nslookup** does only the first part, so you see exactly what the DNS server says.
 
+        :::guided
         1. In the Terminal at [[pc1]], type \`nslookup catalog.lakeside.example\`. The first two lines name the DNS server that answered: 10.0.0.1, which is [[router]]. (#53 means port 53, the DNS port.)
         2. The last **Address** line is the answer. Is it the catalog server's address? If not, the record is wrong.
         3. The library pays an **IT contractor**, an outside company, to manage the router. Press [[button:report-dns]].
         4. Check their fix with the same nslookup. (To run it again, retype it or press the up arrow key.)
         5. Press [[button:open-catalog]].
+        :::
+        :::objective
+        On [[pc1]], use nslookup to find which address the DNS server, [[router]], gives for catalog.lakeside.example. If it's wrong, report it to the library's **IT contractor**, the outside company that manages the router. Check their fix, then have [[pc1]] open the catalog.
+        :::
       `,
       focus: ['pc1', 'router'],
       open: 'tools',
@@ -409,11 +433,16 @@ export const netToolsLab: LabDef = {
       body: md`
         Ticket 2: the e-book site, ebooks.example, won't load.
 
+        :::guided
         1. In the Terminal at [[pc1]], type \`ping ebooks.example\`. **Request timed out** means no answer came back in time.
         2. To find where the packets stop, type \`traceroute ebooks.example\` (on Windows, \`tracert\`) and watch the map.
         3. Read the trace with the notes below. Then answer **In the first trace, where is the problem?**
         4. Press [[button:call-isp]].
         5. Run the traceroute again at [[pc1]]. Wait for it to reach the site.
+        :::
+        :::objective
+        From [[pc1]], ping ebooks.example. (**Request timed out** means no answer came back in time.) Then trace the path to find where the packets stop, and use the notes below to read it. Report the break to the internet provider, and trace again to check the repair.
+        :::
 
         **How to read a trace.** traceroute sends packets with a small TTL. The router where the TTL hits 0 drops the packet and sends back a **time exceeded** message from its own address:
 
@@ -509,10 +538,15 @@ export const netToolsLab: LabDef = {
 
         Port 443 is the usual door for secure websites. A connection to a computer you don't know, on a port you don't recognize, is a warning sign.
 
+        :::guided
         1. Press [[button:watch-pc2]] and watch the map.
         2. The Terminal is now on Public PC 2. Type \`netstat -b\`.
         3. Find the line that doesn't belong. The map shows where each Foreign Address is.
         4. Press [[button:unplug-pc2]] to cut it off until IT can check it.
+        :::
+        :::objective
+        Watch what [[pc2]] does while nobody is using it. Then list its connections and the programs behind them, find the one that doesn't belong, and cut [[pc2]] off until IT can check it.
+        :::
 
         Tip: \`-b\`, which adds the program, is a Windows option. Real Windows prints each program on its own line, in brackets.
       `,
@@ -612,9 +646,14 @@ export const netToolsLab: LabDef = {
       body: md`
         Now you have permission. An **open** port means a program is answering there, ready for connections. Every open port is a door into that computer, so IT staff keep open only the ones they need.
 
+        :::guided
         1. The Terminal is on [[laptop]], the only computer the letter lets you scan from. Type \`nmap 10.0.0.0/24\`.
         2. nmap asks for every address on the network, then knocks on 10 common ports at each computer it finds. (A real nmap checks 1,000.) A tag like TELNET on a packet names the door nmap knocks on. A red **no ARP answer** tag on [[laptop]] isn't a problem with the laptop: it asked for an address no computer has.
         3. Press **Bigger** on the Terminal, and read the report: one block for each computer that answered. **Host is up** means it answered, and the latency is how long it took to answer, in seconds. Smaller is faster. Public PC 2 is unplugged, so it isn't there.
+        :::
+        :::objective
+        Scan the whole library network, 10.0.0.0/24, from [[laptop]], the only computer the letter lets you scan from. Read the report to find each computer that answered and the ports it has open. (A red **no ARP answer** tag on [[laptop]] is normal: nmap asked for an address no computer has.)
+        :::
 
         | Service | Port | What it does |
         |---|---|---|
@@ -658,8 +697,19 @@ export const netToolsLab: LabDef = {
 
         These tests are slow, so IT staff run them on one computer at a time. Start with [[catalog]], the server the most people use.
 
-        1. In the Terminal at [[laptop]], type \`nmap -sV --script vuln 10.0.0.20\`. **-sV** asks each open port which program and version answers. **--script vuln** tests for known vulnerabilities. Some tests try the weakness for real, so the letter had to allow them.
-        2. Read the new **VERSION** column, and the lines that start with a bar, \`|\`. A **backdoor** is a secret way in that skips the password.
+        :::guided
+        1. In the Terminal at [[laptop]], type \`nmap -sV --script vuln 10.0.0.20\`.
+        :::
+        :::objective
+
+        From [[laptop]], run nmap on [[catalog]] (10.0.0.20) with the two options below. Find out which program and version answers on each open port, and what the scan warns about.
+
+        :::
+        **-sV** asks each open port which program and version answers. **--script vuln** tests for known vulnerabilities. Some tests try the weakness for real, so the letter had to allow them.
+        :::guided
+        2. Read the new **VERSION** column, and the lines that start with a bar, \`|\`.
+        :::
+        A **backdoor** is a secret way in that skips the password.
 
         This lab's vuln check knows only a few problems. Full vulnerability scanners check for thousands. Even then, a program with no warning can still have a weakness.
       `,
@@ -710,8 +760,16 @@ export const netToolsLab: LabDef = {
       body: md`
         It's 4:40 p.m., inside the letter's time.
 
+        :::guided
         1. First, press [[button:close-risky]].
-        2. Then scan the whole network again from [[laptop]] to check: \`nmap 10.0.0.0/24\`. nmap still knocks on ports 21 and 23, so you'll see those packets on the map, but they should be gone from the report.
+        2. Then scan the whole network again from [[laptop]] to check: \`nmap 10.0.0.0/24\`.
+        :::
+        :::objective
+
+        Have the IT contractor turn off FTP on [[catalog]] and Telnet on [[printer]]. Then scan the whole network again from [[laptop]] to check their work.
+
+        :::
+        nmap still knocks on ports 21 and 23, so you'll see those packets on the map, but they should be gone from the report.
 
         Checking a fix with the same tool that found the problem is how IT staff know the fix worked.
       `,

@@ -210,8 +210,19 @@ export const homeNetworkLab: LabDef = {
         **How to use this app**
 
         - **Click a device** on the map to look inside it. What you find shows in the **Inspect** tab under the map.
-        - **Goals** are under this text. Each one checks itself and turns green when it's done. Stuck? Open its **Hint**.
-        - **Lesson buttons** make something happen on the network. Press **Watch a packet**. A colored tag runs along the lines: a message on its way.
+        - **Goals** are under this text. Each one checks itself and turns green when it's done.
+        :::guided
+          Stuck? Open its **Hint**.
+        :::
+        - **Step-by-step hints**, at the top of each step, shows what to click and in what order. Turn it off if you'd rather get only each step's objective and work out the how yourself.
+        - **Lesson buttons** make something happen on the network.
+        :::guided
+          Press **Watch a packet**.
+        :::
+        :::objective
+          Use one now to send a test message across the internet and back.
+        :::
+          A colored tag runs along the lines: a message on its way.
         - Above the map, **Pause** (the two bars) freezes everything, and **0.5×** to **4×** set the speed. **Replay step** shows this step's traffic again. **Packet colors** says what each color means.
         - The tabs under the map: **Inspect** shows the device you clicked. **Capture** lists every packet the laptop sends or receives (none yet). **Toolkit** holds the tools a step gives you.
         - **Questions** come after the goals. Pick an answer and press **Check**. When everything is done, press **Continue**.
@@ -259,7 +270,12 @@ export const homeNetworkLab: LabDef = {
         - [[printer]] into a home port on [[wifi]]
         - [[router]]'s internet port into [[isp]]
 
+        :::guided
         Drag from one device to the other on the map, or use **Cables** in the **Toolkit** tab. To unplug a cable, click it on the map.
+        :::
+        :::objective
+        Make all three connections with the tools this step gives you.
+        :::
 
         Watch [[console]] after you plug it in. It sends its first packets right away. Step 4 explains them.
 
@@ -314,13 +330,23 @@ export const homeNetworkLab: LabDef = {
         - A **Wi-Fi password** that only the family knows. A device must know it to join.
         - **WPA2** or **WPA3** security. Both check the password, and both **encrypt** (scramble) everything sent over the air, so a listener can't read it. WPA3 is newer and harder to break.
 
+        :::guided
         Click [[wifi]] and find **Wi-Fi setup** in the Inspect tab:
 
         1. Give the network a name. Devices see this name, the **SSID**, when they look for Wi-Fi.
         2. Pick WPA2 or WPA3, and save a password of at least 8 characters.
         3. Turn the Wi-Fi on.
+        :::
+        :::objective
+        Set up [[wifi]]: turn on its Wi-Fi, locked with WPA2 or WPA3 and a password of at least 8 characters. Give the network a new name too: its **SSID**, the name devices see when they look for Wi-Fi.
+        :::
 
+        :::guided
         Then press **The family joins**. The laptop, phone, and TV join, and each one sends its first packets. Last, press **The neighbor tries to join**. The neighbor will guess common passwords.
+        :::
+        :::objective
+        Then get the family's devices online, and test whether [[neighbor]] can get in by guessing common passwords.
+        :::
 
         (In real life, each person types the password on their own device. Here, **The family joins** types it for them.)
       `,
@@ -388,9 +414,14 @@ export const homeNetworkLab: LabDef = {
         3. **Request.** The device: "I'll take it."
         4. **Ack** (short for acknowledge). The router: "It's yours. And I'm your way out to the internet."
 
+        :::guided
         Press **The TV restarts** and watch it get its address again.
 
         Then click [[router]] and find **Connected devices**: every device's name, MAC address, and IP address. Click [[phone]] too, and check that its addresses match its line in the list.
+        :::
+        :::objective
+        Restart [[tv]], and watch it get its IP address again. Then find where [[router]] lists every device's addresses, and check that [[phone]]'s match its line.
+        :::
 
         (Some phones make up a new MAC address for each network, for privacy. Here, every device keeps its own. Real devices also often skip to Request when they rejoin. Here, they always send all four messages.)
       `,
@@ -442,9 +473,23 @@ export const homeNetworkLab: LabDef = {
       body: md`
         Messages don't travel in one piece. They're cut into small pieces called **packets**. Each packet carries a "from" address and a "to" address, like an envelope. A big file, like a homework page, takes many packets. (The map draws this print job as one packet, to keep it clear.)
 
-        Press **Print the homework**. Watch the laptop's packets go over the Wi-Fi to [[wifi]], then down the cable to [[printer]]. Print packets are marked PRINT. The laptop first asks who the printer is; step 6 explains that part.
+        :::guided
+        Press **Print the homework**.
+        :::
+        :::objective
+        Send the homework from [[laptop]] to [[printer]].
+        :::
 
-        The **Capture** tab lists every packet the laptop sends or receives. Click a print packet to open it, and find:
+        Watch the laptop's packets go over the Wi-Fi to [[wifi]], then down the cable to [[printer]]. Print packets are marked PRINT. The laptop first asks who the printer is; step 6 explains that part.
+
+        The **Capture** tab lists every packet the laptop sends or receives.
+
+        :::guided
+        Click a print packet to open it, and find:
+        :::
+        :::objective
+        Find these lines in one of the print packets:
+        :::
 
         - **From IP** and **To IP**: the IP addresses of the device that sent it and the device it's for.
         - **From MAC** and **To MAC**: the same two devices, by MAC address.
@@ -484,9 +529,14 @@ export const homeNetworkLab: LabDef = {
 
         How does [[wifi]] know where to send each packet? It reads the "from" MAC address on every packet it gets, and writes down where that packet came in: which home port, or Wi-Fi. That list is its **MAC address table**. When a packet comes for that MAC address, the switch sends it only that way.
 
+        :::guided
         Press **The phone prints a photo**. Then look at the laptop's Capture tab. What did the laptop hear?
 
         Click [[wifi]] and find its MAC address table. Find the printer's port.
+        :::
+        :::objective
+        Have [[phone]] print a photo, and find out what the laptop heard of it. Then find which port [[wifi]] has written down for the printer.
+        :::
       `,
       setup: ready,
       focus: ['wifi', 'phone', 'printer'],
@@ -545,7 +595,12 @@ export const homeNetworkLab: LabDef = {
 
         The router checks the "to" address too. A home address goes back inside. Anything else goes out the internet port to [[isp]], and the internet carries it on to the site.
 
+        :::guided
         Click [[phone]] and find its default gateway. Then press **Phone opens the video site** and follow the packets out of the home and back.
+        :::
+        :::objective
+        Find [[phone]]'s default gateway. Then have the phone load a video from [[video]], and follow its packets out of the home and back.
+        :::
 
         Watch [[router]] as the request leaves. It changes something on the packet. The next step explains what.
 
@@ -597,7 +652,12 @@ export const homeNetworkLab: LabDef = {
 
         It works like mail to an apartment building. Every letter has the same street address, and the apartment number tells the front desk whose it is.
 
+        :::guided
         Press **Phone and laptop browse at once**. Both ask the same video site for different videos at the same moment. Then open the laptop's answer in the **Capture** tab: its details show how the router changed its "to" address. Last, click [[router]] and find **Address sharing (NAT)**.
+        :::
+        :::objective
+        Have [[phone]] and [[laptop]] ask [[video]] for different videos at the same moment. Then find out how [[router]] changed the "to" address on the laptop's answer, and read the router's list.
+        :::
 
         (These sites use plain HTTP, so you can read their pages in the capture. Real sites use HTTPS, which scrambles them.)
       `,
@@ -646,9 +706,23 @@ export const homeNetworkLab: LabDef = {
       body: md`
         The list protects the home, too. A packet from the internet gets in only if it answers something a device in the home sent.
 
-        Press **A stranger knocks**. [[stranger]], out on the internet, sends a packet to the home's public address. Nobody in the home asked for it, so the router's list has no line for it. The router **drops** it: it throws the packet away.
+        :::guided
+        Press **A stranger knocks**.
+        :::
+        :::objective
+        Test it with a packet from the internet.
+        :::
 
-        The router writes what it did in its **log**, a list of events with the time of each. Open the **Logs** tab and click the line about the dropped packet.
+        [[stranger]], out on the internet, sends a packet to the home's public address. Nobody in the home asked for it, so the router's list has no line for it. The router **drops** it: it throws the packet away.
+
+        The router writes what it did in its **log**, a list of events with the time of each.
+
+        :::guided
+        Open the **Logs** tab and click the line about the dropped packet.
+        :::
+        :::objective
+        Find the router's record of what it did with that packet.
+        :::
 
         Some games ask you to set up **port forwarding**: a line you add to the list by hand, so packets for one port number go to one device even when nobody asked. That opens a door on purpose, so add one only when you need it.
 

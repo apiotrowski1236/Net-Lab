@@ -130,10 +130,21 @@ A **ping** is a tiny "Are you there?" message. It uses **ICMP**, the protocol co
 other and report problems. A ping is two packets: an **echo request** goes out, and an **echo reply** comes
 back. If the reply arrives, the two devices can reach each other.
 
-Press **Fan pings the ticket server**. Watch the request cross to [[web]] and the reply come back. This takes a
-few seconds.
+:::guided
+Press **Fan pings the ticket server**. Watch the request cross to [[web]] and the reply come back.
+:::
+:::objective
+Have [[fan]] ping [[web]], and watch the reply come back.
+:::
+This takes a few seconds.
 
-Then click [[campus]], the router for a college network. Find its **Directed broadcasts** setting. It is on.
+:::guided
+Then click [[campus]], the router for a college network. Find its **Directed broadcasts** setting.
+:::
+:::objective
+Then find the **Directed broadcasts** setting on [[campus]], the router for a college network.
+:::
+It is on.
 You will see why that matters in the next two steps.
 
 > Everything in this lab happens inside a simulation. Sending forged floods at a real network without
@@ -175,8 +186,15 @@ The last address, **\`198.51.100.255\`**, is the network's **broadcast address**
 for every device on the network at once. When a ping for that address arrives from outside, Westfield's router
 hands it to every campus computer. This is a **directed broadcast**.
 
-You are Mallory now, out on the internet. In the **Echo tool** (in the Toolkit tab), ping \`198.51.100.255\`. Leave the source box
-blank. Count the replies.`,
+You are Mallory now, out on the internet.
+:::guided
+In the **Echo tool** (in the Toolkit tab), ping \`198.51.100.255\`. Leave the source box
+blank.
+:::
+:::objective
+Ping the campus broadcast address from [[mallory]].
+:::
+Count the replies.`,
       focus: ['mallory', 'isp', 'campus', 'pc1', 'pc2', 'pc3'],
       open: 'tools',
       tools: [{ kind: 'echo-tool', device: 'mallory' }],
@@ -219,8 +237,13 @@ the way don't check that the source is true, and many networks never filter it, 
 address there. This is a **forged** (fake)
 source address. The map labels forged packets FAKE and draws them in red. Real networks don't.
 
+:::guided
 1. In the Echo tool, type [[pc1]]'s address, \`198.51.100.11\`, in the **ping** box.
 2. Type the ticket server's address, \`192.0.2.10\`, in the **source** box. Press **Send**.
+:::
+:::objective
+From [[mallory]], ping [[pc1]] at \`198.51.100.11\` with a forged source: the ticket server's address, \`192.0.2.10\`.
+:::
 
 Watch where [[pc1]]'s reply goes. The result takes a few seconds. (Other campus computers may see the ping too and mark it "not for me".
 Only [[pc1]] answers.)`,
@@ -269,8 +292,13 @@ Hilltop's **uplink** is the link from [[isp]] to [[edge]]. The Traffic meter cal
 provider" on [[edge]]. It carries only 60 packets per second (**pps**). Extra packets are **dropped**. This is
 **congestion**.
 
+:::guided
 1. Press **Launch the storm**. Wait until its result shows the math, and watch the **Traffic meter**.
 2. Then press **Fan buys a ticket**.
+:::
+:::objective
+Start the smurf attack, and watch what it does to Hilltop's uplink. While it runs, have [[fan]] try to buy a ticket.
+:::
 
 (The map draws the replies reaching the ticket server, to show where they are aimed. On a real full link,
 most of them would be dropped on the way.)
@@ -357,9 +385,19 @@ with many attackers. A
 **botnet** is a crowd of computers an attacker controls, often without their owners knowing. The map draws
 the [[botnet]] as one box.
 
-1. Press **Botnet attacks**. Hundreds of bots ping the ticket server from their own addresses. They forge
+:::guided
+1. Press **Botnet attacks**.
+:::
+:::objective
+
+Start the [[botnet]] flood, and have [[fan]] try to buy a ticket while it runs.
+
+:::
+Hundreds of bots ping the ticket server from their own addresses. They forge
    nothing and use no amplifier.
+:::guided
 2. Press **Fan buys a ticket**.
+:::
 
 A flood from one attacker is a **denial-of-service (DoS)** attack. A flood from many attacking computers at
 once is a **distributed denial-of-service (DDoS)**. A smurf sits in between: it has one attacker, like a DoS,
@@ -404,14 +442,29 @@ but the flood comes from thirty campus computers tricked into sending it, like a
       body: `Now you are the defender. The botnet has gone quiet, but Mallory has started the smurf storm again. A sudden jump in
 traffic like this is called a **spike**. An attack leaves signs in two places.
 
-**The symptom** is at Hilltop. Click [[edge]] and read its **Traffic meter**. The uplink is far over its
+**The symptom** is at Hilltop.
+:::guided
+Click [[edge]] and read its **Traffic meter**.
+:::
+:::objective
+Check the traffic on [[edge]]'s uplink.
+:::
+The uplink is far over its
 limit, full of echo replies to pings Hilltop never sent.
 
 **The cause** is at Westfield. Westfield's admin shares the campus router's log with Hilltop.
 
+:::guided
 1. Open the **Logs** tab.
 2. Click the bottom [[campus]] line for pings sent to \`198.51.100.255\`. It is the newest one.
-3. In its details, find **src**, the ping's source address. (The **Source** column is something else: it
+3. In its details, find **src**, the ping's source address.
+:::
+:::objective
+
+In [[campus]]'s log, open the newest line for pings sent to \`198.51.100.255\`. Find its **src**, the ping's source address.
+
+:::
+(The **Source** column is something else: it
    names the part of the router that wrote the line.)
 
 The src is the ticket server's address. Mallory forged it, so the log can't point to her. The oldest line
@@ -471,8 +524,16 @@ happened. No one got into Hilltop's computers here. The signs point to an attack
       body: `The real fix is at the amplifier. A router has no good reason to pass pings from the internet to a whole
 network at once. Modern routers don't, unless someone turns it on.
 
+:::guided
 1. Click [[campus]]. Under **Directed broadcasts**, switch it **off**.
-2. Press **Mallory tries again**. One forged ping goes to the campus broadcast address. The result takes a few
+2. Press **Mallory tries again**.
+:::
+:::objective
+
+Stop [[campus]] from passing pings from the internet to the whole campus network. Then let Mallory try again, and check that the ticket server gets no replies.
+
+:::
+One forged ping goes to the campus broadcast address. The result takes a few
    seconds.`,
       focus: ['campus', 'mallory', 'web'],
       open: { inspect: 'campus' },
@@ -542,10 +603,15 @@ to guard its own **edge**, the place where its network meets the internet.
 [[edge]] has a **firewall**: a list of allow and deny rules. It checks each packet against the rules from the
 top, and the first rule that matches decides.
 
+:::guided
 1. In [[edge]]'s firewall, add the rule **DENY in ICMP (ping) from any to any**. Move it above the rule that
    allows ping.
 2. Press **Botnet attacks** and read its result.
 3. Press **Fan buys a ticket**. The result takes a few seconds.
+:::
+:::objective
+Make [[edge]]'s firewall drop every ping (ICMP) that comes in. Then test it: start the botnet flood, and have [[fan]] try to buy a ticket.
+:::
 
 (This firewall blocks all ICMP with one rule. Real firewalls can block only pings (echo requests and replies)
 and keep the other ICMP messages a network needs.)`,
@@ -610,8 +676,13 @@ Hilltop's **ISP** (internet service provider) is the company that connects it to
 one step before Hilltop's uplink, so it is **upstream** of Hilltop. Hilltop calls its ISP and asks it to filter the
 pings.
 
+:::guided
 1. Press **The ISP filters upstream**. Read its result, and check the **Traffic meter**.
-2. Press **Fan buys a ticket**. The page takes a few seconds to load.`,
+2. Press **Fan buys a ticket**. The page takes a few seconds to load.
+:::
+:::objective
+Have [[isp]] filter the pings before they reach Hilltop's uplink. Then check whether [[fan]] can buy a ticket now.
+:::`,
       focus: ['isp', 'edge', 'fan', 'botnet'],
       open: 'tools',
       tools: [{ kind: 'traffic-meter', device: 'edge' }],
