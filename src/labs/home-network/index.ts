@@ -214,7 +214,7 @@ export const homeNetworkLab: LabDef = {
         :::guided
           Stuck? Open its **Hint**.
         :::
-        - **Step-by-step hints**, at the top of each step, shows what to click and in what order. Turn it off if you'd rather get only each step's objective and work out the how yourself.
+        - **Step-by-step hints**, at the top of most steps, shows what to click and in what order. Turn it off if you'd rather get only each step's objective and work out the how yourself.
         - **Lesson buttons** make something happen on the network.
         :::guided
           Press **Watch a packet**.
