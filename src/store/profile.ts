@@ -9,6 +9,12 @@ export interface Profile {
   createdAt: number;
   /** The student's course ("class"), a Curriculum id from src/curricula.ts. Empty until they sign in. */
   curriculum?: string;
+  /**
+   * Step-by-step hints in the labs that have them: what to click, in what
+   * order, and each goal's Hint. Off shows each step's objective instead.
+   * Missing means on, the default.
+   */
+  hints?: boolean;
 }
 
 export interface AppConfig {
@@ -64,6 +70,13 @@ export const profile = signal<Profile>(initialProfile());
 export function updateProfile(patch: Partial<Profile>): void {
   profile.value = { ...profile.value, ...patch };
   saveNow('profile', profile.value);
+}
+
+/** Step-by-step hints are on unless the student turned them off. */
+export const hintsOn = (): boolean => profile.value.hints !== false;
+
+export function setHints(on: boolean): void {
+  updateProfile({ hints: on });
 }
 
 export const config = signal<AppConfig>({ ...DEFAULT_CONFIG, ...(load<Partial<AppConfig>>('config') ?? {}) });

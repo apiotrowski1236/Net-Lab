@@ -73,7 +73,12 @@ export const onPathLab: LabDef = {
         - An **IP address**, like \`192.168.1.10\`, says where a device sits on its network. It changes when the device joins a different network.
         - A **MAC address**, like \`0a:11:ce:00:00:10\`, belongs to the network card itself. Devices on the same local network use it to hand each other **frames**: packets with MAC addresses on the outside.
 
+        :::guided
         Click [[alice]], here or on the map, to look inside her laptop. Then click [[mallory]]. Find the two addresses in each one. You can skip the rest for now, like the /24 after the IP address and the Port column. (Mallory's ARP table is already full because she has been watching the network. You will learn about ARP tables in step 2.)
+        :::
+        :::objective
+        Look inside [[alice]] and [[mallory]], and find both addresses on each one.
+        :::
 
         > Everything in this lab happens inside a simulation. Capturing other people's traffic on a real network without permission is illegal.
       `,
@@ -105,7 +110,12 @@ export const onPathLab: LabDef = {
       body: md`
         Start with a normal sign-in, with no attacker.
 
+        :::guided
         Press **2×** above the map to speed up the packets. Then press **Alice signs in**. Her laptop sends her username and password to \`bank.example\`. Watch the packets cross the map. You can click any packet to read it.
+        :::
+        :::objective
+        Have Alice sign in to \`bank.example\`, and follow what her laptop sends first.
+        :::
 
         Alice's laptop does not know the router's MAC address yet. Before it sends anything, it **broadcasts** an **ARP request**, a question sent to every device on the Wi-Fi: "Who has 192.168.1.1?" Watch for **not for me** over Sam and Mallory. They got the question too. The router answers with an **ARP reply**.
       `,
@@ -150,9 +160,14 @@ export const onPathLab: LabDef = {
 
         A **packet sniffer** keeps those frames instead.
 
+        :::guided
         1. Open the **Toolkit** tab and turn on packet capture for [[mallory]].
         2. Press **Alice signs in**.
         3. Open the **Capture** tab and click the packet that carries the login.
+        :::
+        :::objective
+        Use [[mallory]]'s laptop to catch Alice's next sign-in, then find the packet that carries her password.
+        :::
       `,
       focus: ['mallory', 'wifi'],
       open: 'tools',
@@ -208,7 +223,14 @@ export const onPathLab: LabDef = {
 
         The radio still reaches every device. But each device's frames, both to it and from it, are locked with that device's own key. The other devices can't read them. Only the MAC addresses on the outside stay readable, so the frame can be delivered. (The map still labels each packet with what is inside, so you can follow it. The other devices get only the locked frame.)
 
-        Mallory's capture is still on, and her list starts over in this step. Press **Alice signs in**. Then open one of the dark **WPA2** packets in the Capture tab.
+        Mallory's capture is still on, and her list starts over in this step.
+
+        :::guided
+        Press **Alice signs in**. Then open one of the dark **WPA2** packets in the Capture tab.
+        :::
+        :::objective
+        Find out what Mallory's sniffer can read now when Alice signs in.
+        :::
       `,
       setup: (sim) => {
         enableWpa2(sim);
@@ -271,7 +293,12 @@ export const onPathLab: LabDef = {
 
         Think back to step 2. Alice asked who had 192.168.1.1, and she believed the answer. ARP has no way to check who sent a reply. Most devices also accept ARP replies they never asked for, and they overwrite their table with whatever the reply says.
 
+        :::guided
         Open [[alice]] and scroll to her **ARP table**.
+        :::
+        :::objective
+        Find where [[alice]] keeps the MAC addresses she has learned.
+        :::
       `,
       focus: ['alice'],
       goals: [{ id: 'look', label: 'Open [[alice]] in the inspector', check: inspected('alice') }],
@@ -303,7 +330,14 @@ export const onPathLab: LabDef = {
         - Tell [[alice]] that the router's IP address, 192.168.1.1, is at Mallory's MAC.
         - Tell [[router]] that Alice's IP address, 192.168.1.10, is at Mallory's MAC.
 
-        Use the **ARP spoofer** in the Toolkit. Pick who to fool, then type the IP address Mallory pretends to own. Forged packets show in red on the map. (Real networks don't color them. The simulator does, so you can follow them.)
+        :::guided
+        Use the **ARP spoofer** in the Toolkit. Pick who to fool, then type the IP address Mallory pretends to own.
+        :::
+        :::objective
+        Send both forged claims from [[mallory]]'s laptop.
+        :::
+
+        Forged packets show in red on the map. (Real networks don't color them. The simulator does, so you can follow them.)
       `,
       focus: ['alice', 'router', 'mallory'],
       open: 'tools',
@@ -330,7 +364,14 @@ export const onPathLab: LabDef = {
       id: 'broken',
       title: 'Something breaks',
       body: md`
-        Both ARP tables now point at Mallory. Press **Alice signs in** and follow her packets.
+        Both ARP tables now point at Mallory.
+
+        :::guided
+        Press **Alice signs in** and follow her packets.
+        :::
+        :::objective
+        Have Alice sign in again, and find out how far her login gets.
+        :::
 
         Mallory's capture will show the password, because the login now comes to her. But watch what happens to Alice's page. A device **drops** a packet when it throws it away.
       `,
@@ -369,8 +410,13 @@ export const onPathLab: LabDef = {
       body: md`
         To stay hidden, Mallory has to pass each packet along after she reads it. Her capture list starts over in this step.
 
+        :::guided
         1. Turn on **IP forwarding** for Mallory in the Toolkit.
         2. Press **Alice signs in** again. (Her sign-in from step 7 never finished.) Use **1×** for this one, and watch the login go from Alice to Mallory, then on to the router.
+        :::
+        :::objective
+        Make Mallory pass Alice's traffic along, so her bank page loads while Mallory still reads her password.
+        :::
 
         This is the **on-path attack**, also called a **man-in-the-middle attack**. Mallory sits between Alice and the router, reads everything, and passes it on so the connection keeps working.
       `,
@@ -413,7 +459,12 @@ export const onPathLab: LabDef = {
       body: md`
         Mallory is still in the middle. This time Alice signs in with **HTTPS**, which is HTTP sent inside **TLS**, a layer of encryption. Alice's browser and the bank agree on a secret key. The bank also shows a **certificate** that proves it is the real bank. Without it, Mallory could pretend to be the bank. Then Alice would agree on a key with Mallory instead.
 
+        :::guided
         Press **Alice signs in with HTTPS**. Then open one of the new packets in Mallory's capture.
+        :::
+        :::objective
+        Have Alice sign in with HTTPS, and find out what Mallory can read from the middle now.
+        :::
       `,
       setup: (sim) => {
         ensureInTheMiddle(sim);
@@ -459,10 +510,15 @@ export const onPathLab: LabDef = {
       body: md`
         Switch sides. You are now the café's IT person.
 
+        :::guided
         1. Open [[router]] and read its **ARP table**. Two IP addresses point to the same MAC address: one device is pretending to be two.
         2. In the router's **Addresses** table, find the row with 192.168.1.1 and copy its MAC address.
         3. In the Toolkit, use **Lock ARP entries** to lock 192.168.1.1 to that MAC on Alice. A locked entry, called a **static ARP entry**, ignores ARP replies.
         4. Use the ARP spoofer to poison Alice again. She should ignore it.
+        :::
+        :::objective
+        Find the sign of the attack on [[router]]. Then protect [[alice]] with a **static ARP entry**, a locked entry that ignores ARP replies, for the router's real MAC address. Prove that a forged reply no longer fools her.
+        :::
       `,
       setup: ensureInTheMiddle,
       focus: ['router', 'alice'],
