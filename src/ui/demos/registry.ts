@@ -18,6 +18,12 @@ import { RunWalkView } from './RunWalk';
 import { SquareWalkView } from './SquareWalk';
 import { SqueezeView } from './Squeeze';
 import { SwitchesView } from './Switches';
+import { BiasView } from './Bias';
+import { MetadataView } from './Metadata';
+import { ScaleView } from './Scale';
+import { ScatterView } from './Scatter';
+import { SourcesView } from './Sources';
+import { SurveyView } from './Survey';
 
 /** The view for each kind of demo. Models are listed separately, in src/demos/registry.ts. */
 export const DEMO_VIEWS: { [K in DemoKind]: DemoView<Extract<DemoSpec, { kind: K }>, any> } = {
@@ -39,6 +45,13 @@ export const DEMO_VIEWS: { [K in DemoKind]: DemoView<Extract<DemoSpec, { kind: K
   'square-walk': SquareWalkView,
   squeeze: SqueezeView,
   paint: PaintView,
+  // data-info
+  survey: SurveyView,
+  bias: BiasView,
+  scatter: ScatterView,
+  sources: SourcesView,
+  metadata: MetadataView,
+  scale: ScaleView,
 };
 
 /** What a demo is called in the printed guide's "On screen" line. */
@@ -61,4 +74,10 @@ export const DEMO_NAME: Record<DemoKind, string> = {
   'square-walk': 'Averaging squares, step by step',
   squeeze: 'Compare methods',
   paint: 'Paint a picture',
+  survey: 'Survey answers',
+  bias: 'Where the survey was posted',
+  scatter: 'Scatter plot',
+  sources: 'Data sources',
+  metadata: 'Photo and metadata',
+  scale: 'Computers in parallel',
 };

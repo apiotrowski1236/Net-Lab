@@ -15,6 +15,12 @@ import { runWalkModel } from './runWalk';
 import { squareWalkModel } from './squareWalk';
 import { squeezeModel } from './squeeze';
 import { switchesModel } from './switches';
+import { biasModel } from './bias';
+import { metadataModel } from './metadata';
+import { scaleModel } from './scale';
+import { scatterModel } from './scatter';
+import { sourcesModel } from './sources';
+import { surveyModel } from './survey';
 import type { DemoKind, DemoModel, DemoSpec, NoteSpec } from './types';
 
 const noteModel: DemoModel<NoteSpec, Record<string, never>> = {
@@ -43,6 +49,13 @@ export const DEMO_MODELS: { [K in DemoKind]: DemoModel<Extract<DemoSpec, { kind:
   'square-walk': squareWalkModel,
   squeeze: squeezeModel,
   paint: paintModel,
+  // data-info
+  survey: surveyModel,
+  bias: biasModel,
+  scatter: scatterModel,
+  sources: sourcesModel,
+  metadata: metadataModel,
+  scale: scaleModel,
 };
 
 export function demoModel<S extends DemoSpec>(spec: S): DemoModel<S, unknown> {

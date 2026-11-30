@@ -265,7 +265,62 @@ export interface PaintSpec extends DemoBase {
   kind: 'paint';
 }
 
+// data-info (src/demos/infoData.ts holds the data)
+
+/**
+ * A survey's answers, exactly as typed. 'raw': the answers and a Count button
+ * that tallies them as typed. 'clean': a menu beside each different answer to
+ * clean it to a standard name, with the count after cleaning. 'flag': the same
+ * menus, which can also flag an answer as invalid or incomplete.
+ */
+export interface SurveySpec extends DemoBase {
+  kind: 'survey';
+  survey: import('./infoData').SurveyId;
+  mode: 'raw' | 'clean' | 'flag';
+  /** Start from the student's cleaning in an earlier step. */
+  from?: { step: string; demo: string };
+}
+
+/** The same survey posted in different places, with 24, 240, or 2,400 answers: who answered shapes the results. */
+export interface BiasSpec extends DemoBase {
+  kind: 'bias';
+}
+
+/** A scatter plot of the snack-stand summer: pick how many days, which measures go on each axis, and a trend line. */
+export interface ScatterSpec extends DemoBase {
+  kind: 'scatter';
+  /** Choices for how many days to plot. One choice hides the picker. */
+  days: number[];
+  /** Measures the axis menus offer. Two or fewer hides the menus. */
+  measures: import('./infoData').Measure[];
+  x: import('./infoData').Measure;
+  y: import('./infoData').Measure;
+  /** Offer Show trend line. */
+  line?: boolean;
+}
+
+/** Sources to turn on and off, and what they let you conclude about concert attendance. */
+export interface SourcesSpec extends DemoBase {
+  kind: 'sources';
+}
+
+/** A photo and its metadata: edit the metadata, and see the picture's pixels stay the same. */
+export interface MetadataSpec extends DemoBase {
+  kind: 'metadata';
+}
+
+/** Count a data set on 1 to 64 computers working in parallel. */
+export interface ScaleSpec extends DemoBase {
+  kind: 'scale';
+}
+
 export type DemoSpec =
+  | SurveySpec
+  | BiasSpec
+  | ScatterSpec
+  | SourcesSpec
+  | MetadataSpec
+  | ScaleSpec
   | SwitchesSpec
   | BitsSpec
   | PlacesSpec
@@ -340,7 +395,24 @@ export type DemoInput =
   | { method: import('./pictures').Method }
   // paint (Clear is `clear`)
   | { brush: number }
-  | { paint: number };
+  | { paint: number }
+  // survey: count the answers as typed; clean one answer to a standard name or a flag ('' leaves it as typed)
+  | { tally: true }
+  | { clean: string; to: string }
+  // bias
+  | { where: import('./infoData').Place }
+  | { size: number }
+  // scatter
+  | { days: number }
+  | { axis: 'x' | 'y'; to: import('./infoData').Measure }
+  | { line: boolean }
+  // sources
+  | { source: import('./infoData').SourceId; on: boolean }
+  // metadata: each edit toggles
+  | { meta: import('./infoData').MetaEdit }
+  // scale
+  | { dataset: import('./infoData').ScaleSet }
+  | { computers: number };
 
 export type WireView = 'voltage' | 'light' | 'bits';
 
