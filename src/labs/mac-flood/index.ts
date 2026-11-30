@@ -398,7 +398,7 @@ export const macFloodLab: LabDef = {
         Then click [[sw]] and look at its **Ports and port security** table. Count the MAC addresses on each port.
         :::
         :::objective
-        Find the signs of a flood in [[sw]]'s log, and open one of those lines. Then check the switch's ports to find where the flood comes in.
+        Find the signs of a flood in [[sw]]'s log, and open one of those lines. Then check how many MACs each of the switch's ports has, to find where the flood comes in.
         :::
 
         A PC or a printer has one MAC address.
