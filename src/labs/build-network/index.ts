@@ -266,7 +266,7 @@ export const buildNetworkLab: LabDef = {
         2. After Alice gets her reply, click [[sw]] and read its **MAC address table**.
         :::
         :::objective
-        Have Alice ping Ben again, and watch which switch port each packet comes in on. Once she has her reply, read what [[sw]] wrote in its **MAC address table**.
+        Have Alice ping Ben again. Once she has her reply, find out what [[sw]] learned from the packets that passed through it.
         :::
       `,
       setup: (sim) => {
@@ -286,6 +286,7 @@ export const buildNetworkLab: LabDef = {
         {
           id: 'switch',
           label: 'After the reply, open [[sw]] and read its MAC address table',
+          objective: 'After the reply, find where [[sw]] thinks Alice and Ben are',
           hint: 'Wait for the result under the button to say Alice got a reply, then click the switch.',
           check: ({ sim, ev, since }) => {
             if (ev?.type === 'ui:inspect') lookingAt = { device: ev.device, since };
@@ -389,13 +390,13 @@ export const buildNetworkLab: LabDef = {
         :::guided
         1. Click [[alice]]. Set her default gateway to the office router's address on her network. A gateway is one address, with no slash.
         2. Do the same for [[ben]].
-        3. Press **Alice opens the website**. The page won't load yet. The web server, \`203.0.113.80\`, is on a network you'll build in the next step, \`203.0.113.0/24\`. Watch how far the request gets.
+        3. Press **Alice opens the website**. The page won't load yet. The web server, \`203.0.113.80\`, is on a network you'll build in the next step, \`203.0.113.0/24\`. Watch how far the request gets. A router that has nowhere to send a packet drops it, and Alice's browser waits a while, then shows **No connection**.
         :::
         :::objective
         Point the default gateways of [[alice]] and [[ben]] at the office router's address on their network: one address, with no slash. Then have Alice open the website, and find out how far her request gets. It can't load yet: you'll build the web server's network in the next step.
         :::
 
-        A router that has nowhere to send a packet **drops** it: it throws the packet away. Alice's browser waits a while, then shows **No connection**. (The simulation skips two things: a real browser sets up a connection first, and a real router usually sends back an error.)
+        A router **drops** a packet when it throws it away. (The simulation skips two things: a real browser sets up a connection first, and a real router usually sends back an error.)
 
         When the page loads in a later step, her browser will say **Not secure**. This site uses plain HTTP, so nothing it sends is encrypted. More on that at the end.
       `,
@@ -444,7 +445,7 @@ export const buildNetworkLab: LabDef = {
         4. In the Ping tool, set **From** to the web server. Ping the data center router.
         :::
         :::objective
-        Connect [[web]] to [[dc]]. Give that router port \`203.0.113.1/24\`, and give [[web]] \`203.0.113.80/24\`, with the data center router as its default gateway. Then check that the web server can reach the router.
+        Connect [[web]] to [[dc]]. [[web]] gets \`203.0.113.80/24\`, and the router port it plugs into gets \`203.0.113.1/24\`. When you're done, the web server can reach the router and sends traffic for other networks to it.
         :::
 
         You typed Alice's address by hand to see how addressing works. Most laptops are handed an address automatically when they join a network. A server keeps one **static address**, so other computers can always find it.
@@ -556,14 +557,14 @@ export const buildNetworkLab: LabDef = {
         - The **destination**: the network the packets are going to, \`203.0.113.0/24\`.
         - The **next hop**: the address of the neighbor router to hand them to. It has to be on a network the router is plugged into. The routing table calls this column **Send to**.
 
+        :::guided
         The two routers share one network: \`10.0.0.0/24\`, on the cable between them. So the next hop is the data center router's address on that network.
 
-        :::guided
         1. Click [[office]]. Below its routing table, add a route to \`203.0.113.0/24\` with that next hop.
         2. Press **Alice opens the website** and follow the request, and then the reply.
         :::
         :::objective
-        On [[office]], add a static route that sends packets for \`203.0.113.0/24\` to that next hop. Then have Alice open the website, and follow the request and the reply.
+        On [[office]], add a static route for \`203.0.113.0/24\`. Work out which address to use as the next hop. Then have Alice open the website, and follow the request and the reply.
         :::
       `,
       setup: routerLink,
@@ -613,7 +614,7 @@ export const buildNetworkLab: LabDef = {
         3. Press **Ben opens the website**.
         :::
         :::objective
-        On [[dc]], add a route back to the office network, \`192.168.10.0/24\`, through the office router's address on the network the two routers share. Then get the page to load for Alice and for Ben.
+        Give [[dc]] a route back to the office network, \`192.168.10.0/24\`. Then get the page to load for Alice and for Ben.
         :::
       `,
       setup: forwardRoute,
@@ -646,20 +647,20 @@ export const buildNetworkLab: LabDef = {
       body: md`
         Someone moved Ben's desk over the weekend. Now his computer can't reach anything.
 
-        Troubleshoot from the bottom up, one layer at a time:
+        Troubleshoot from the bottom up, one layer at a time.
+
+        :::guided
+        Check each layer in order:
 
         1. **Cable**: Is Ben plugged in?
         2. **Address**: Is his IP address on the office network?
         3. **Gateway**: Does his gateway point to the office router?
 
-        :::guided
-        Press **Ben opens the website** before and after each fix. The result under the button tells you what is still broken.
+        Press **Ben opens the website** before and after each fix. The result under the button tells you what is still broken. Fix every problem until Ben can load the website.
         :::
         :::objective
-        Test the website on [[ben]]'s computer before and after each fix. Each test tells you what is still broken.
-
+        Fix every problem on [[ben]]'s computer until he can load the website. Test the website before and after each fix to see what is still broken.
         :::
-        Fix every problem until Ben can load the website.
       `,
       setup: (sim) => {
         returnRoute(sim);

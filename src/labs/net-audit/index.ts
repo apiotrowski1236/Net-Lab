@@ -150,7 +150,7 @@ export const netAuditLab: LabDef = {
       tools: [{ kind: 'scanner', device: 'auditor' }],
       goals: [
         { id: 'scanned', label: 'Run the scan and get a report', hint: 'Press **Run scan** in the Toolkit tab.', check: scanned((f) => f.length > 0) },
-        { id: 'read', label: 'Open a finding in the report', hint: 'Click any row in the report to read its evidence.', check: ({ ev }) => ev?.type === 'ui:open-finding' && ev.device === 'auditor' },
+        { id: 'read', label: 'Open a finding in the report', objective: 'Read the evidence and the fix for one finding', hint: 'Click any row in the report to read its evidence.', check: ({ ev }) => ev?.type === 'ui:open-finding' && ev.device === 'auditor' },
       ],
       questions: [
         {
@@ -206,10 +206,10 @@ export const netAuditLab: LabDef = {
       tools: [{ kind: 'sniffer', device: 'auditor' }],
       actions: [telnetLogin, sshLogin],
       goals: [
-        { id: 'capture-on', label: 'Turn on packet capture for [[auditor]]', check: ({ sim }) => sim.dev('auditor').sniffing },
+        { id: 'capture-on', label: 'Turn on packet capture for [[auditor]]', objective: '[[auditor]] keeps a copy of every packet it sees', check: ({ sim }) => sim.dev('auditor').sniffing },
         { id: 'telnet-caught', label: 'Capture the Telnet login', hint: 'Turn capture on, then press **Log in over Telnet**.', check: ({ sim, since }) => capturedSince(sim, 'auditor', since, isTelnetLogin) },
-        { id: 'telnet-open', label: 'Open the Telnet packet and read the password', hint: 'In the Capture tab, click the row marked **TELNET**.', check: openedFrame('auditor', isTelnetLogin) },
-        { id: 'ssh-open', label: 'Open the SSH packet and see that it is scrambled', hint: 'Press **Log in over SSH** first, then click the row marked **SSH**.', check: openedFrame('auditor', isEncrypted) },
+        { id: 'telnet-open', label: 'Open the Telnet packet and read the password', objective: 'Find the router password in your Telnet login', hint: 'In the Capture tab, click the row marked **TELNET**.', check: openedFrame('auditor', isTelnetLogin) },
+        { id: 'ssh-open', label: 'Open the SSH packet and see that it is scrambled', objective: 'Compare your SSH login with the Telnet one', hint: 'Press **Log in over SSH** first, then click the row marked **SSH**.', check: openedFrame('auditor', isEncrypted) },
       ],
       questions: [
         {
@@ -361,16 +361,18 @@ export const netAuditLab: LabDef = {
       body: md`
         A **control** is anything that lowers a risk. A **managerial control** is a written policy that sets the minimum standard for how devices are set up. The settings that carry it out are **technical controls**.
 
+        The **authentication server** is one approved computer (not on this map) that checks every login. A **local account** is a login stored on the router itself, like the one with the factory password.
+
         :::guided
-        First, pick the statements that belong in a **router security policy**. Then click [[router]] to jump to its **Security settings**, apply them, and run the scanner again.
-        :::
-        :::objective
-        Choose what belongs in a **router security policy**. Then make [[router]] follow it, and scan again to prove its login and ping findings are gone.
-        :::
+        First, pick the statements that belong in a **router security policy**. Then click [[router]] to jump to its **Security settings**, apply them, and run the scanner again:
 
         - Turn **Telnet** off and keep **SSH** on.
-        - Send **logins** to the **authentication server**, one approved computer (not on this map) that checks every login. That removes the **local account** (a login stored on the router itself) with the factory password.
+        - Send **logins** to the authentication server. That removes the local account with the factory password.
         - Switch on **Drop pings from the internet**. It adds a rule to the top of the router's firewall, under **Firewall rules**. The old rule that answers pings stays below it, but the router follows the first rule that matches.
+        :::
+        :::objective
+        Choose what belongs in a **router security policy**. Then make [[router]] follow it, and scan again to prove its Telnet, factory login, and ping findings are gone. Keep SSH on, so staff can still manage the router.
+        :::
       `,
       focus: ['router'],
       open: { inspect: 'router' },
@@ -383,6 +385,7 @@ export const netAuditLab: LabDef = {
         {
           id: 'apply',
           label: 'Apply the router policy: Telnet off, SSH on, logins through the authentication server, and pings from the internet dropped',
+          objective: '[[router]] follows the router policy, and SSH still works',
           hint: 'In the Security settings of [[router]], check all four: Telnet off, SSH on, logins through the authentication server, and Drop pings on.',
           check: ({ sim }) => routerHardened(sim),
         },
@@ -432,6 +435,7 @@ export const netAuditLab: LabDef = {
         {
           id: 'apply',
           label: 'Turn on port security and MAC filtering, shut the empty ports, and send logins to the authentication server',
+          objective: 'Each desk port accepts only its own computer, the empty ports are closed, and logins go through the authentication server',
           hint: 'Open [[sw]] and use the Security settings section.',
           check: ({ sim }) => switchHardened(sim) && deskPortsFiltered(sim),
         },
@@ -479,7 +483,7 @@ export const netAuditLab: LabDef = {
         2. Re-scan.
         :::
         :::objective
-        Give [[wap]] encryption that a free tool can't crack, and scan again to prove the high finding is gone. **WPA3** is the strongest setting. WPA2 also clears the finding, if the Wi-Fi password stays long.
+        Give [[wap]] encryption that a free tool can't crack, and scan again to prove the high finding is gone.
         :::
 
         WPA3 closes the quick way in. The network is still flat, so a break-in could still spread. Splitting it into zones is a separate project: that is **network segmentation**, a later lab.
@@ -488,7 +492,7 @@ export const netAuditLab: LabDef = {
       open: { inspect: 'wap' },
       tools: [{ kind: 'wifi-config', device: 'wap' }, { kind: 'scanner', device: 'auditor' }],
       goals: [
-        { id: 'wpa3', label: 'Replace WEP on [[wap]] with WPA3 (or WPA2)', hint: 'Open [[wap]] and change the security mode. WEP is broken; pick WPA3.', check: ({ sim }) => wifiStrong(sim) },
+        { id: 'wpa3', label: 'Replace WEP on [[wap]] with WPA3 (or WPA2)', objective: "A free tool can't crack [[wap]]'s Wi-Fi", hint: 'Open [[wap]] and change the security mode. WEP is broken; pick WPA3.', check: ({ sim }) => wifiStrong(sim) },
         { id: 'rescan', label: 'Re-scan and clear the high finding', hint: 'Change the setting first, then press **Run scan again**. If the finding stays, the Wi-Fi password may be too short: pick WPA3, or keep a long password.', check: without('wifi-weak') },
       ],
       questions: [
@@ -516,16 +520,20 @@ export const netAuditLab: LabDef = {
 
         That makes the laptop a bridge between two networks. The family shares [[homedev]], and it may be infected. Malware on it can reach the laptop, then use the laptop's tunnel to reach the office. (In real life the malware would first break into the laptop. The map skips that step.)
 
+        **MFA** asks for a code from a phone as well as the password, so a stolen password is not enough. The VPN already lets in only the Bookkeeper role.
+
         :::guided
         1. Press **Home device probes the office**. Follow the path with split tunneling on.
-        2. Click [[router]] and find **VPN** in its **Security settings**. Turn split tunneling off. Set sign-in to **Password + MFA**: a code from a phone as well as the password, so a stolen password is not enough. The VPN already lets in only the Bookkeeper role.
+        2. Click [[router]] and find **VPN** in its **Security settings**. Turn split tunneling off. Set sign-in to **Password + MFA**.
         3. Press **Home device probes the office** again.
+
+        With split tunneling off, all of the laptop's traffic goes through the tunnel and the office firewall. This VPN also blocks traffic from the home network, so the bridge is gone.
         :::
         :::objective
-        First, watch [[homedev]] reach the office through the bookkeeper's tunnel. Then fix the VPN on [[router]]: no split tunneling, and sign-in with **MFA**, a code from a phone as well as the password, so a stolen password is not enough. The VPN already lets in only the Bookkeeper role. Last, prove that the home device can't get in anymore.
+        First, watch [[homedev]] reach the office through the bookkeeper's tunnel. Then change the VPN on [[router]] so the laptop is no longer a bridge, and a stolen password is not enough to sign in. Last, prove that the home device can't get in anymore.
         :::
 
-        With split tunneling off, all of the laptop's traffic goes through the tunnel and the office firewall. This VPN also blocks traffic from the home network, so the bridge is gone. This does not help if the laptop itself is infected.
+        Closing the bridge does not help if the laptop itself is infected.
       `,
       focus: ['homedev', 'bookkeeper', 'router'],
       tools: [{ kind: 'hardening', device: 'router', vpn: true }],
@@ -537,10 +545,11 @@ export const netAuditLab: LabDef = {
           hint: 'Press **Home device probes the office** while split tunneling is still on.',
           check: ({ sim, since }) => happened(sim, since, (e) => e.type === 'ping-reply' && e.device === 'homedev' && e.from === IP.fileserver),
         },
-        { id: 'fix', label: 'Turn split tunneling off and require more than a password', hint: 'Click [[router]] and find VPN under Security settings. Pick **Password + MFA**.', check: ({ sim }) => vpnHardened(sim) },
+        { id: 'fix', label: 'Turn split tunneling off and require more than a password', objective: 'The laptop is no longer a bridge, and a password alone cannot open the VPN', hint: 'Click [[router]] and find VPN under Security settings. Pick **Password + MFA**.', check: ({ sim }) => vpnHardened(sim) },
         {
           id: 'blocked',
           label: 'Press the probe again and watch it fail to reach the office',
+          objective: 'Prove the home device can no longer reach the office',
           hint: 'Change the VPN settings first, then press **Home device probes the office** again.',
           check: ({ sim, since }) => vpnHardened(sim) && happened(sim, since, (e) => e.type === 'ping-fail' && e.device === 'homedev' && e.reason === 'vpn-split-off'),
         },

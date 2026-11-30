@@ -289,8 +289,8 @@ export const packetCaptureLab: LabDef = {
         :::
         :::objective
         Before you capture anything, look inside [[laptop]] and [[dns]].
-
         :::
+
         Out on the internet are five servers. One of them, [[dns]], turns names like school.example into addresses. Later you'll see why that matters. (The number after the slash in an address, like /24, says which addresses share its network. You won't need it in this lab.)
       `,
       focus: ['laptop', 'dns'],
@@ -406,12 +406,14 @@ export const packetCaptureLab: LabDef = {
         {
           id: 'get',
           label: 'Open the GET /homework packet',
+          objective: "Find the laptop's request for the homework page",
           hint: 'In the Capture tab, click the row whose Info says GET /homework.',
           check: openedFrame('laptop', isHomeworkGet),
         },
         {
           id: 'page',
           label: 'Open the 200 OK packet',
+          objective: 'Find the page that came back',
           hint: `Click the row whose Info starts with 200 OK. Its page title is "${HOMEWORK.title}".`,
           check: openedFrame('laptop', isHomeworkPage),
         },
@@ -472,12 +474,14 @@ export const packetCaptureLab: LabDef = {
         {
           id: 'arp',
           label: 'Open the ARP reply from [[router]]',
+          objective: 'Find where [[router]] gives its MAC address',
           hint: 'Click the ARP row whose Info says 192.168.1.1 is at a MAC address.',
           check: openedFrame('laptop', isRouterArpReply),
         },
         {
           id: 'dns',
           label: 'Open the DNS answer for school.example',
+          objective: "Find where [[dns]] gives school.example's IP address",
           hint: 'Click the DNS row whose Info starts with Answer.',
           check: openedFrame('laptop', isSchoolDnsAnswer),
         },
@@ -542,12 +546,14 @@ export const packetCaptureLab: LabDef = {
         {
           id: 'dhcp',
           label: 'Open a DHCP packet from [[phone]] (Source 0.0.0.0)',
+          objective: 'Find a packet where [[phone]] asks for an IP address',
           hint: 'With the capture running, press **The phone rejoins the Wi-Fi**. Then click a DHCP row from 0.0.0.0.',
           check: openedFrame('laptop', isPhoneDhcp),
         },
         {
           id: 'ping',
           label: 'Open the ping reply from [[router]]',
+          objective: "Find [[router]]'s answer to the ping",
           hint: 'In the Toolkit tab, ping 192.168.1.1 from the laptop. Then click the ICMP row whose Info says reply.',
           check: openedFrame('laptop', isRouterPingReply),
         },
@@ -578,13 +584,13 @@ export const packetCaptureLab: LabDef = {
         1. Press **Start** for a new capture.
         2. Press **Open the video site**. It uses HTTPS.
         3. When the line under the button says the video site loaded, press **Stop**.
-        4. Open one of its encrypted packets.
+        4. Open one of its encrypted packets. Their Info says Application Data.
         :::
         :::objective
         Capture [[laptop]] loading [[video]], which uses HTTPS, and look inside one of its encrypted packets.
         :::
 
-        Wireshark calls these packets TLS, and so does the Protocol column here. The map still labels them HTTPS. Their Info says Application Data.
+        Wireshark calls these packets TLS, and so does the Protocol column here. The map still labels them HTTPS.
       `,
       setup: readyToStart,
       focus: ['laptop', 'video'],
@@ -602,6 +608,7 @@ export const packetCaptureLab: LabDef = {
         {
           id: 'open',
           label: 'Open an encrypted (TLS) packet',
+          objective: 'Look inside one of the encrypted packets',
           hint: 'Click a row whose Protocol says TLS.',
           check: openedFrame('laptop', (f) => !!f.ip?.encrypted),
         },
@@ -695,31 +702,26 @@ export const packetCaptureLab: LabDef = {
       body: md`
         Packet captures can have hundreds or even thousands of packets. In order to find the ones we're looking for, we can filter by IP address, protocol, and more. Wireshark requires filters in a specific syntax, so we'll practice some of them now.
 
-        :::guided
-        Type a filter in the Capture tab's filter bar and press Enter:
-        :::
-        :::objective
-        Try these two filters in the filter bar:
-        :::
+        Here are two filters to start with:
 
         - \`dns\` shows only name lookups.
         - \`http\` shows only plain web traffic.
 
-        The bar turns green when Wireshark would understand the filter, and red when it wouldn't. Press Enter on a red one to see what's wrong. Filters are lowercase.
+        The filter bar turns green when Wireshark would understand the filter, and red when it wouldn't. Press Enter on a red one to see what's wrong. Filters are lowercase.
 
         :::guided
-        Filter \`dns\`, then \`http\`. Then open the weather service's answer and read it.
+        Type a filter in the Capture tab's filter bar and press Enter. Filter \`dns\`, then \`http\`. Then open the weather service's answer and read it.
         :::
         :::objective
-        Use them to find [[weather]]'s answer, and read today's forecast.
+        Try both filters. Then use them to find [[weather]]'s answer, and read today's forecast.
         :::
 
         A filter only hides packets. The capture still remembers the entire list. Clear the filter to see them all again.
+
         :::guided
         (If your list is empty, press **Start**, then **Leave the laptop alone for a minute**.)
         :::
         :::objective
-
         (If your list is empty, capture another quiet minute first.)
         :::
       `,
@@ -734,6 +736,7 @@ export const packetCaptureLab: LabDef = {
         {
           id: 'weather',
           label: "Open [[weather]]'s answer",
+          objective: 'Find the forecast from [[weather]]',
           hint: 'With the `http` filter on, click the 200 OK row from 192.0.2.140.',
           check: openedFrame('laptop', isWeatherPage),
         },
@@ -762,13 +765,11 @@ export const packetCaptureLab: LabDef = {
         - \`!\` means "not": \`!dns\` shows everything except DNS.
         - \`||\` means "or": \`dns || http\` shows both kinds.
 
-        [[chat]] is at 198.51.100.140.
         :::guided
-        Filter for every packet to or from it. Then replace that filter with one that shows everything except ARP.
+        [[chat]] is at 198.51.100.140. Filter for every packet to or from it. Then replace that filter with one that shows everything except ARP.
         :::
         :::objective
-
-        Write a filter that shows only the chat service's packets. Then write one that hides every ARP packet and nothing else.
+        Write a filter that shows only the packets to or from [[chat]]. You'll need its address. Then write one that hides every ARP packet and nothing else.
         :::
       `,
       setup: ensureBusyCapture,
@@ -811,13 +812,13 @@ export const packetCaptureLab: LabDef = {
         1. Press **Start** for a new capture.
         2. Press **The TV plays a show**. [[tv]] sends and receives packets to load it.
         3. When the TV is playing, press **Stop**. Then filter for the TV's address: \`ip.addr == 192.168.1.12\`. The list comes up empty, and that's the point: none of the TV's video reached the laptop.
-        4. Then filter \`arp\`. ARP packets have no IP layer, so \`ip.addr\` filters never show them.
+        4. Then filter \`arp\`. ARP packets have no IP layer, so \`ip.addr\` filters never show them. The TV's ARP request is here.
         :::
         :::objective
-        Capture while [[tv]] plays a show. Then look for the TV's packets with two filters: one for its address, 192.168.1.12, and one for ARP. ARP packets have no IP layer, so an address filter never shows them.
+        Capture while [[tv]] plays a show. Then find out how much of the TV's traffic reached the laptop. Look with two filters: one for the TV's address, 192.168.1.12, and one for ARP. ARP packets have no IP layer, so an address filter never shows them.
         :::
 
-        The capture misses almost everything the TV did. [[wifi]] is a **switch**: it sends each packet only to the device it's for. The laptop gets its own packets, plus the few sent to everyone, like ARP requests.
+        [[wifi]] is a **switch**: it sends each packet only to the device it's for. The laptop gets its own packets, plus the few sent to everyone, like ARP requests.
 
         So Wireshark on your computer shows your own traffic, not your family's or your classmates'. To see other devices' traffic, an attacker has to trick the switch. This is one example of a cyber attack, and we'll learn more about how to perform and defend against these attacks in a future lab.
       `,

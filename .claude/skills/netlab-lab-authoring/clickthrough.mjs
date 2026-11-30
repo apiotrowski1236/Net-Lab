@@ -8,7 +8,9 @@
 //   LAB=packet-capture node .claude/skills/netlab-lab-authoring/clickthrough.mjs
 //   LAB=packet-capture SPEED=1 node .claude/skills/netlab-lab-authoring/clickthrough.mjs
 //
-// SPEED is the app's speed button (1, 2, or 4; default 4). STEPS=<id>,<id> plays
+// SPEED is the app's speed button (1, 2, or 4; default 4). HINTS=off plays with
+// the step-by-step hints switch off, so the lesson shows the objective text and
+// goal wording, and lesson buttons sit in the row under the text. STEPS=<id>,<id> plays
 // only up to the last listed step. GOAL_MS caps the wait for a step's goals
 // (real ms, default 240000). On a stuck step it saves a screenshot to
 // /tmp/netlab-shots/<lab>/clickthrough/ and exits 1.
@@ -93,7 +95,7 @@ const server = await preview({ preview: { port: 4192, strictPort: false, open: f
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome-stable' });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 800 }, serviceWorkers: 'block' });
-const profile = { id: 'click', name: 'Casey Click', period: 'Period 1', createdAt: 0 };
+const profile = { id: 'click', name: 'Casey Click', period: 'Period 1', createdAt: 0, ...(process.env.HINTS === 'off' && { hints: false }) };
 await ctx.addInitScript((profile) => {
   // This runs in every frame, and a page preview's sandboxed frame has no storage.
   if (window !== window.top) return;

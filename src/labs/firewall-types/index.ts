@@ -542,9 +542,9 @@ export const firewallTypesLab: LabDef = {
       `,
       focus: ['fwA', 'fwB', 'branch'],
       goals: [
-        { id: 'a', label: 'Open [[fwA]] and read its rules', check: inspected('fwA') },
-        { id: 'b', label: 'Open [[fwB]] and read its rules', check: inspected('fwB') },
-        { id: 'branch', label: 'Open [[branch]] and read its firewall rules', check: inspected('branch') },
+        { id: 'a', label: 'Open [[fwA]] and read its rules', objective: 'Find out what type of firewall [[fwA]] is', check: inspected('fwA') },
+        { id: 'b', label: 'Open [[fwB]] and read its rules', objective: 'Find out what type of firewall [[fwB]] is', check: inspected('fwB') },
+        { id: 'branch', label: 'Open [[branch]] and read its firewall rules', objective: 'Find out what type of firewall [[branch]] runs', check: inspected('branch') },
       ],
       questions: [
         {
@@ -629,6 +629,7 @@ export const firewallTypesLab: LabDef = {
         The usual reply rule lets in anything that comes **from port 443**, to any address. (If your rule was narrower, the lab added the usual one for this step.) But the sender writes the source port, and an attacker can write anything.
 
         Now you act as the [[attacker]].
+
         :::guided
         Press **Attacker sends a fake reply**: a packet from port 443 that answers nothing anyone asked. Then press **Attacker tries SSH from port 443**. SSH isn't a reply at all, but it comes from port 443.
         :::
@@ -693,12 +694,11 @@ export const firewallTypesLab: LabDef = {
         Make [[fwA]] stateful again. Open the clinic portal from the nurse station, and find that conversation in Firewall A's connection table. Then try both of the attacker's packets again.
         :::
 
-        One attack still gets in.
         :::guided
-        Delete every rule that lets in packets **from** port 443: its **Source** column says "from port 443". Keep the rule that lets patients reach the web server: its **To port** is 443. Then test again, and check that the clinic portal still works.
+        One attack still gets in. Delete every rule that lets in packets **from** port 443: its **Source** column says "from port 443". Keep the rule that lets patients reach the web server: its **To port** is 443. Then test again, and check that the clinic portal still works.
         :::
         :::objective
-        Close that hole by taking out the rules Firewall A no longer needs now that it has a connection table. Keep the rule that lets patients reach the web server. Then check that both attacks are blocked and the clinic portal still works.
+        If an attack still gets in, close the hole by taking out the rules Firewall A no longer needs now that it has a connection table. Keep the rule that lets patients reach the web server. Then check that both attacks are blocked and the clinic portal still works.
         :::
       `,
       setup: replyHole,
@@ -730,6 +730,7 @@ export const firewallTypesLab: LabDef = {
         {
           id: 'portal',
           label: 'With the "from port 443" rules gone and the patients’ rule kept, [[nurse]] still opens the clinic portal (test after your last change)',
+          objective: 'With the rules Firewall A no longer needs gone and the patients’ rule kept, [[nurse]] still opens the clinic portal (test after your last change)',
           hint: `Delete every rule whose **Source** says "from port 443", then press **Nurse station opens the clinic portal**. If you deleted the rule that lets patients reach the web server, add it back: allow **in**, **TCP**, from any address to ${WEB}, port **443**.`,
           check: ({ sim, since }) => mode(sim, 'fwA') !== 'stateless' && !replyRuleLeft(sim) && patientsIn(sim) && portalLoaded(sim, since),
         },
@@ -820,10 +821,11 @@ export const firewallTypesLab: LabDef = {
         2. The attacker updates the program. Press **Remote-control program tries port ${ODD_PORT}**. No program is known for that port, so there's nothing to compare. It gets out.
         :::
         :::objective
-        Make [[fwA]] next-generation, and try the program's call on port 443 again. The hospital set its NGFW to block a program that uses another program's port. Then the attacker updates the program to use port ${ODD_PORT}, where no program is known. Find out if it gets out.
+        Make [[fwA]] next-generation, and try the program's call on port 443 again. The hospital set its NGFW to block a program that uses another program's port. Then the attacker updates the program to use port ${ODD_PORT}. Find out what the NGFW does with each call.
         :::
 
         The requirement: *the remote-control program may not leave the hospital, on any port. Staff still need the clinic portal.*
+
         :::guided
         Add an **out** rule that denies it. In the **Program** menu it's called **Remote-control tool**. Move the rule above rule 1, then test all three buttons.
         :::
@@ -907,12 +909,14 @@ export const firewallTypesLab: LabDef = {
 
         The extra \`' OR '1'='1\` changes the question the web app asks its database to "booking 7, or 1 equals 1". 1 always equals 1, so the database shows every booking. Hiding database commands in a request is called **SQL injection**.
 
+        [[fwA]] can also run **intrusion prevention** (**IPS** in the log). It compares what each allowed request carries with **signatures**: patterns of known attacks. A match is blocked as it arrives.
+
         :::guided
-        3. Turn on **Intrusion prevention** on [[fwA]] (**IPS** in the log). It compares what each allowed request carries with **signatures**: patterns of known attacks. A match is blocked as it arrives. Send the attack again.
+        3. Turn on **Intrusion prevention** on [[fwA]]. Send the attack again.
         4. Click Firewall A's alert line in the **Logs** tab.
         :::
         :::objective
-        Stop the attack with [[fwA]]'s **intrusion prevention** (**IPS** in the log). It compares what each allowed request carries with **signatures**: patterns of known attacks. A match is blocked as it arrives. Then find and open Firewall A's alert about the attack.
+        Stop the attack with intrusion prevention. Then find and open Firewall A's alert about it.
         :::
 
         (HTTPS is encrypted. A real NGFW can read inside only because the hospital gives it the key.)
@@ -939,6 +943,7 @@ export const firewallTypesLab: LabDef = {
         {
           id: 'evidence',
           label: 'Click the web server’s log line for the attack',
+          objective: 'Find the web server’s record of the attack',
           hint: 'In the **Logs** tab, click the line from [[web]] that starts with GET and ends with the attacker’s address, 203.0.113.66.',
           check: openedLog((e) => e.device === 'web' && e.fields?.src === ATTACKER),
         },
@@ -951,6 +956,7 @@ export const firewallTypesLab: LabDef = {
         {
           id: 'alert',
           label: 'Click Firewall A’s alert line about the attack',
+          objective: 'Find Firewall A’s record of stopping the attack',
           hint: 'In the **Logs** tab, click Firewall A’s line that says **ips signature**.',
           check: openedLog((e) => e.device === 'fwA' && !!e.fields?.signature),
         },
@@ -1127,14 +1133,16 @@ export const firewallTypesLab: LabDef = {
         The branch office is small: one router and [[desk]]. It has no firewall box. The firewall is software built into [[branch]]. Many routers have a stateful firewall built in, but this older one can only be **stateless**. (In step 9 the lab gave the branch router a rule, so the hospital's tests could reach the front desk. That rule is gone now, so you write your own.)
 
         Since the branch opened, the front desk can't open the hospital's web app.
+
         :::guided
         Press **Front desk opens the web app** and find where the reply stops.
         :::
         :::objective
-        Find out where the web app's reply stops.
+        Find out where it breaks.
         :::
 
         The requirement: *the front desk uses the hospital web app at ${WEB}. Nothing else from the internet gets in.*
+
         :::guided
         Write the rule on [[branch]]. Then test the attacker's fake reply too.
         :::
@@ -1167,6 +1175,7 @@ export const firewallTypesLab: LabDef = {
         {
           id: 'forged',
           label: 'Once your rule works, try a fake reply that claims to come from the web server',
+          objective: 'Once your rule works, find out if a fake reply that copies the web server’s address gets in',
           hint: 'After the front desk opens the web app, press **Attacker fakes the web server’s address**.',
           // The fake got through. (The router blocks it only before the student's rule lets the real replies in.)
           check: ({ sim, since }) => stray(sim, since, 'desk', WEB),

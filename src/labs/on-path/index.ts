@@ -174,7 +174,7 @@ export const onPathLab: LabDef = {
       tools: [{ kind: 'sniffer', device: 'mallory' }],
       actions: [login],
       goals: [
-        { id: 'on', label: 'Turn on packet capture for [[mallory]]', check: ({ sim }) => sim.dev('mallory').sniffing },
+        { id: 'on', label: 'Turn on packet capture for [[mallory]]', objective: "[[mallory]]'s laptop keeps every frame it hears", check: ({ sim }) => sim.dev('mallory').sniffing },
         {
           id: 'caught',
           label: "Capture Alice's login",
@@ -184,6 +184,7 @@ export const onPathLab: LabDef = {
         {
           id: 'opened',
           label: 'Open the login packet in the Capture tab',
+          objective: 'Find the packet that carries the password',
           hint: 'In the **Capture** tab, click the HTTP row with **POST** in the Info column.',
           check: openedFrame('mallory', isPlainLogin),
         },
@@ -256,6 +257,7 @@ export const onPathLab: LabDef = {
         {
           id: 'sealed',
           label: 'Open an encrypted Wi-Fi frame in the Capture tab',
+          objective: 'Look inside one of the frames Mallory caught',
           hint: 'In the **Capture** tab, click a row marked **WPA2**.',
           check: openedFrame('mallory', (f) => !!f.sealed),
         },
@@ -325,18 +327,20 @@ export const onPathLab: LabDef = {
       body: md`
         **ARP poisoning** (also called ARP spoofing) means sending **forged** (fake) ARP replies so a device stores the wrong MAC address.
 
-        Mallory has to fool both ends of the conversation:
+        Mallory has to fool both ends of the conversation, so traffic going each way comes to her.
+
+        :::guided
+        Use the **ARP spoofer** in the Toolkit to send two forged claims:
 
         - Tell [[alice]] that the router's IP address, 192.168.1.1, is at Mallory's MAC.
         - Tell [[router]] that Alice's IP address, 192.168.1.10, is at Mallory's MAC.
 
-        :::guided
-        Use the **ARP spoofer** in the Toolkit. Pick who to fool, then type the IP address Mallory pretends to own.
+        Pick who to fool, then type the IP address Mallory pretends to own.
         :::
         :::objective
-        Send both forged claims from [[mallory]]'s laptop.
-
+        Work out the two forged claims Mallory needs: who to fool, and which IP address to claim to each. Send them from [[mallory]]'s laptop.
         :::
+
         Forged packets show in red on the map. (Real networks don't color them. The simulator does, so you can follow them.)
       `,
       focus: ['alice', 'router', 'mallory'],
@@ -348,12 +352,14 @@ export const onPathLab: LabDef = {
         {
           id: 'alice',
           label: "[[alice]] thinks the router is at Mallory's MAC",
+          objective: 'Traffic from [[alice]] to the internet goes to Mallory',
           hint: 'Tell **Alice** that **192.168.1.1 (the router)** is at your MAC.',
           check: ({ sim }) => sim.dev('alice').arp[IP.router]?.mac === MAC.mallory,
         },
         {
           id: 'router',
           label: "[[router]] thinks Alice is at Mallory's MAC",
+          objective: 'Traffic from the internet to Alice goes to Mallory',
           hint: 'Tell **Café router** that **192.168.1.10 (Alice)** is at your MAC.',
           check: ({ sim }) => sim.dev('router').arp[IP.alice]?.mac === MAC.mallory,
         },
@@ -365,15 +371,15 @@ export const onPathLab: LabDef = {
       title: 'Something breaks',
       body: md`
         Both ARP tables now point at Mallory.
+
         :::guided
-        Press **Alice signs in** and follow her packets.
+        Press **Alice signs in** and follow her packets. Mallory's capture will show the password, because the login now comes to her. But watch what happens to Alice's page.
         :::
         :::objective
-
         Have Alice sign in again, and find out how far her login gets.
         :::
 
-        Mallory's capture will show the password, because the login now comes to her. But watch what happens to Alice's page. A device **drops** a packet when it throws it away.
+        A device **drops** a packet when it throws it away.
       `,
       setup: ensurePoisoned,
       focus: ['alice', 'mallory'],
@@ -429,7 +435,7 @@ export const onPathLab: LabDef = {
       tools: [{ kind: 'forwarding', device: 'mallory' }, { kind: 'sniffer', device: 'mallory' }],
       actions: [login],
       goals: [
-        { id: 'fwd', label: 'Turn on IP forwarding for [[mallory]]', check: ({ sim }) => sim.dev('mallory').forwarding },
+        { id: 'fwd', label: 'Turn on IP forwarding for [[mallory]]', objective: '[[mallory]] passes on packets that are not for her', check: ({ sim }) => sim.dev('mallory').forwarding },
         {
           id: 'loaded',
           label: "Alice's bank page loads",
@@ -482,6 +488,7 @@ export const onPathLab: LabDef = {
         {
           id: 'opened',
           label: 'Open an encrypted packet in the Capture tab',
+          objective: 'Look inside one of the HTTPS packets Mallory caught',
           hint: 'In the **Capture** tab, click a row marked **HTTPS**.',
           check: openedFrame('mallory', isEncrypted),
         },
@@ -524,10 +531,11 @@ export const onPathLab: LabDef = {
       focus: ['router', 'alice'],
       tools: [{ kind: 'static-arp', device: 'alice' }, { kind: 'arp-spoof', device: 'mallory', victims: ['alice', 'router'] }],
       goals: [
-        { id: 'spot', label: 'Open [[router]] in the inspector', check: inspected('router') },
+        { id: 'spot', label: 'Open [[router]] in the inspector', objective: 'Look for the sign of the attack on [[router]]', check: inspected('router') },
         {
           id: 'lock',
           label: "Lock the router's MAC address on [[alice]]",
+          objective: "[[alice]] keeps the router's real MAC address, whatever ARP replies say",
           hint: "Alice's ARP table shows Mallory's MAC right now, so don't copy it from there. Open the router and copy the MAC from its Addresses table.",
           check: ({ sim }) => {
             const e = sim.dev('alice').arp[IP.router];

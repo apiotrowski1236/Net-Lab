@@ -123,18 +123,21 @@ export const segmentationLab: LabDef = {
         :::objective
         Find out which services [[fire]] offers to the network.
         :::
+
         Its **Open ports** list shows the **port numbers** it answers on. A port number names one service on a computer. Port 445 is **file sharing** (the map tags it **SMB**), which lets other computers copy files to and from this one. A port number is not a switch port. A switch port is a socket for a cable. (In the **Addresses** table, \`eth0\` is the computer's own cable socket.)
+
         :::guided
         2. Click [[sw]]. Find which device each port leads to.
         3. Press **Crew laptop 1 pings Fire control**. Watch the path the ping takes.
         :::
         :::objective
-
         Find out where each port on [[sw]] leads. Then have [[crew1]] ping [[fire]], and watch the path the ping takes.
         :::
+
         A gray **not for me** tag means a device heard a message meant for someone else and ignored it. (The switch hasn't learned where Fire control is yet, so it sends the first message out every port.)
 
         Packets take a few seconds to cross the map.
+
         :::guided
         The speed buttons above the map (\`1×\`, \`2×\`, \`4×\`) make them faster. Use \`1×\` when you want to watch the tags.
         :::
@@ -142,8 +145,8 @@ export const segmentationLab: LabDef = {
       focus: ['crew1', 'sw', 'fire'],
       actions: [pingFire],
       goals: [
-        { id: 'fire', label: 'Open [[fire]] and read its open ports', check: inspected('fire') },
-        { id: 'sw', label: 'Open [[sw]]', check: inspected('sw') },
+        { id: 'fire', label: 'Open [[fire]] and read its open ports', objective: 'Find the services [[fire]] offers', check: inspected('fire') },
+        { id: 'sw', label: 'Open [[sw]]', objective: 'Find where each port on [[sw]] leads', check: inspected('sw') },
         {
           id: 'ping',
           label: '[[crew1]] gets a reply from [[fire]]',
@@ -198,13 +201,15 @@ export const segmentationLab: LabDef = {
         {
           id: 'weapons',
           label: 'The malware reaches a weapons console',
+          objective: 'Find out whether the malware reaches the weapons zone',
           hint: 'Press **Crew laptop 1 installs a game** and watch the map.',
           check: ({ sim, since }) => happened(sim, since, (e) => e.type === 'malware-infected' && (e.device === 'fire' || e.device === 'torpedo')),
         },
-        { id: 'all', label: 'The malware infects all eight computers', check: ({ sim }) => INSIDE.every((id) => isInfected(sim, id)) },
+        { id: 'all', label: 'The malware infects all eight computers', objective: 'Find out how far the malware spreads', check: ({ sim }) => INSIDE.every((id) => isInfected(sim, id)) },
         {
           id: 'source',
           label: 'Open [[fire]] and find where its copy came from',
+          objective: "Find where [[fire]]'s copy came from",
           hint: 'Wait until Fire control turns red, then click it.',
           check: ({ sim, ev }) => ev?.type === 'ui:inspect' && ev.device === 'fire' && isInfected(sim, 'fire'),
         },
@@ -363,11 +368,12 @@ export const segmentationLab: LabDef = {
         {
           id: 'weapons',
           label: 'Put the weapons ports, 1, 2, and 3, in VLAN 10',
+          objective: 'Every weapons port, spare jack included, is in the Weapons VLAN',
           hint: 'Port 3 has no cable. It’s the spare jack in the weapons compartment.',
           check: ({ sim }) => portsIn(sim, SW_PORTS.weapons, VLAN.weapons),
         },
-        { id: 'ops', label: 'Put the operations ports, 4, 5, and 6, in VLAN 20', check: ({ sim }) => portsIn(sim, SW_PORTS.operations, VLAN.operations) },
-        { id: 'crew', label: 'Put the crew ports, 7, 8, and 9, in VLAN 30', check: ({ sim }) => portsIn(sim, SW_PORTS.crew, VLAN.crew) },
+        { id: 'ops', label: 'Put the operations ports, 4, 5, and 6, in VLAN 20', objective: 'Every operations port is in the Operations VLAN', check: ({ sim }) => portsIn(sim, SW_PORTS.operations, VLAN.operations) },
+        { id: 'crew', label: 'Put the crew ports, 7, 8, and 9, in VLAN 30', objective: 'Every crew port is in the Crew VLAN', check: ({ sim }) => portsIn(sim, SW_PORTS.crew, VLAN.crew) },
         {
           id: 'cut',
           label: '[[crew1]] gets no answer from [[fire]]',
@@ -487,11 +493,12 @@ export const segmentationLab: LabDef = {
         { id: 'ping-command', label: 'Crew laptop 1 pings Command', run: (sim) => void sim.ping('crew1', sim.ipOf('command')) },
       ],
       goals: [
-        { id: 'vlan', label: 'Put switch port 12 in VLAN 30', hint: 'Port 12 is where the firewall’s port 3 cable plugs in.', check: ({ sim }) => portsIn(sim, ['p12'], VLAN.crew) },
-        { id: 'fwport', label: 'Give [[fw]] port 3 the address 10.0.30.1/24', check: ({ sim }) => ifaceIs(sim, 'fw', 'p3', '10.0.30.1/24') },
+        { id: 'vlan', label: 'Put switch port 12 in VLAN 30', objective: "The firewall's crew cable lands in the Crew VLAN", hint: 'Port 12 is where the firewall’s port 3 cable plugs in.', check: ({ sim }) => portsIn(sim, ['p12'], VLAN.crew) },
+        { id: 'fwport', label: 'Give [[fw]] port 3 the address 10.0.30.1/24', objective: '[[fw]] port 3 has the crew gateway address', check: ({ sim }) => ifaceIs(sim, 'fw', 'p3', '10.0.30.1/24') },
         {
           id: 'crew1',
           label: 'Move [[crew1]] to 10.0.30.31/24, with gateway 10.0.30.1',
+          objective: '[[crew1]] has its crew subnet address and gateway',
           hint: 'Give the firewall’s port 3 its address first. A gateway has to be a router’s address on the computer’s own network.',
           check: ({ sim }) => ifaceIs(sim, 'crew1', 'eth0', '10.0.30.31/24') && sim.dev('crew1').gateway === '10.0.30.1',
         },
@@ -561,16 +568,17 @@ export const segmentationLab: LabDef = {
         1. Crew devices may not start a connection to Weapons or Operations.
         2. Operations may send target data to Weapons, on port 5001. Nothing else.
         3. Weapons may send status reports to Operations, on port 5002. Nothing else.
-        4. Anything these orders don't list is denied. **That includes Weapons to Crew and Operations to Crew.**
+        4. Anything these orders don't list is denied.
 
         Allowing each zone only what it needs is called **least privilege**. Ports 5001 and 5002 belong to the ship's own software.
 
         :::guided
-        Click [[fw]] and find its **Zone policy**.
+        Click [[fw]] and find its **Zone policy**. **Order 4 includes Weapons to Crew and Operations to Crew.**
         :::
         :::objective
         Write the captain's orders into the zone policy on [[fw]].
         :::
+
         Each row is the zone a connection starts from. Each column is the zone it goes to. Set all six cells. A reply to an allowed connection always gets back.
 
         :::guided
@@ -687,6 +695,7 @@ export const segmentationLab: LabDef = {
         {
           id: 'log',
           label: 'Open one of the malware’s blocked probes in [[fw]]’s log',
+          objective: 'Find proof in [[fw]]’s log that it blocked the malware',
           hint: 'In the **Logs** tab, click a DENY line to port 445 from Crew laptop 2 (10.0.30.32) or the media server (10.0.30.33).',
           check: ({ sim, ev, since }) => ev?.type === 'ui:open-log' && ev.entry.device === 'fw' && ev.entry.t >= since && spreadProbe(sim)(ev.entry),
         },
@@ -737,9 +746,11 @@ export const segmentationLab: LabDef = {
         ensurePolicy(sim);
       },
       body: md`
-        Remember port 3, the spare jack in the weapons compartment? Nothing is plugged into it, but it's in VLAN 10. Anything plugged in there ends up inside the weapons zone. Its traffic to Fire control goes through the switch and never passes the firewall.
+        Remember port 3, the spare jack in the weapons compartment? Nothing is plugged into it, but it's in VLAN 10.
 
         :::guided
+        Anything plugged in there ends up inside the weapons zone. Its traffic to Fire control goes through the switch and never passes the firewall.
+
         1. Press **A sailor plugs a laptop into the spare jack**. Watch the weapons zone on the map. At 1×, the test can take half a minute.
         2. Click [[sw]]. In **Ports and port security**, choose **Edit** on port 3, then **Shut port down**. It takes effect right away.
         3. Press **A sailor plugs a laptop into the spare jack** again.

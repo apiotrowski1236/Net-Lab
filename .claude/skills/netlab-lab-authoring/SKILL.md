@@ -34,6 +34,8 @@ Register the lab in `src/labs/index.ts`: import it, put it in `LABS` in CED orde
 - **Step-by-step hints**: every cybersecurity lab has a **Step-by-step hints** switch above the step (on by default, saved in the student's profile as `hints`).
   - In each body, wrap the click-by-click how (which tab, button, field, filter, what to type, in what order) in a `:::guided` block, and follow it with a `:::objective` block: one or two sentences on what to get done, naming devices with chips but not the clicks. Each fence sits on its own line at the body's indentation.
   - On shows the guided blocks; off shows the objective blocks and hides goal `hint`s. Text outside the blocks (story, ideas, definitions, facts the task needs) shows either way. Goals, questions, and checks are the same in both.
+  - A goal's optional `objective` replaces its `label` with hints off. Give one to any goal whose label names a tab, tool, button, field, or value to type ("Turn on IP forwarding for [[mallory]]" → "[[mallory]] passes on packets that are not for her"). Leave it out when the label already reads as an outcome. The report keeps `label`.
+  - Hints off is the challenge version for advanced students, so leave them something to work out. Put the plan (which two forged claims, which rule, which column holds the answer) and any spoiler of what the step asks them to find out inside the guided block. Keep outside only what both versions need: story, concepts, definitions, and facts a check requires that the sim doesn't show. Keep an objective clear about what done looks like; it isn't a riddle.
   - `withHints(body, on)` and `hintBlocks(body)` are in `src/labs/md.ts`. `src/labs/hints.test.ts` fails a cyber lab step that has goals but no guided and objective blocks. `src/labs/on-path` is the model.
 - **Goals**: `{ id, label, hint?, check({ sim, ev, since }) }`.
   - A goal latches once true. Check network state and events, never button presses.
@@ -356,7 +358,7 @@ LAB=<id> node .claude/skills/netlab-lab-authoring/clickthrough.mjs   # after npm
 - **A lab isn't done until the click-through passes.** The walkthrough, playthrough, and shots all play moves through `LabSession` with `runUntilIdle`, so they can't catch a step a student can't finish in the live player.
   - `clickthrough.mjs` plays the answer key from a fresh profile in the built app. It clicks map devices, lesson buttons, Start and Stop, the Ping card, display filters, captured rows, questions, and Continue, and waits on the live network.
   - On a stuck step it prints the goals left, the capture bar, and the button's result line, saves a screenshot to `/tmp/netlab-shots/<lab>/clickthrough/`, and exits 1.
-  - Run it at the default 4× and at `SPEED=1`. A move or tool with no UI driver fails loudly: add one in `doMove`.
+  - Run it at the default 4× and at `SPEED=1`, and once with `HINTS=off` for a lab with the hints switch. A move or tool with no UI driver fails loudly: add one in `doMove`.
 
 ## Map layout gotchas
 

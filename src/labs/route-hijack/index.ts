@@ -186,7 +186,7 @@ export const routeHijackLab: LabDef = {
           check: ({ sim, since }) =>
             happened(sim, since, (e) => e.type === 'config' && e.device === 'bankhost' && e.what === 'announce'),
         },
-        { id: 'west', label: 'Open [[west]] and find its route to the bank', check: inspected('west') },
+        { id: 'west', label: 'Open [[west]] and find its route to the bank', objective: "Find [[west]]'s AS path to the bank", check: inspected('west') },
       ],
       questions: [
         {
@@ -224,14 +224,16 @@ export const routeHijackLab: LabDef = {
       body: md`
         Now you play [[shady]]. BGP routers believe what their neighbors tell them. Nothing in the protocol checks whether Shady Net owns the prefixes it announces.
 
+        Once your announcement spreads, Transit West hears two paths to the bank. Its table shows only the one it picked.
+
         :::guided
         Shady Net's **route announcer** is open in the Toolkit. Type the bank's prefix, \`203.0.113.0/24\`, and announce it. Then open [[west]] and [[home]] and read their routes to the bank.
+
+        HomeNet has only one neighbor, so its **Send to** stays Transit West. Look at where its AS path ends.
         :::
         :::objective
-        As [[shady]], claim the bank's prefix, \`203.0.113.0/24\`, as your own. Then read the routes [[west]] and [[home]] now use to reach the bank.
+        As [[shady]], claim the bank's prefix, \`203.0.113.0/24\`, as your own. Then find out where the routes to the bank on [[west]] and [[home]] end now.
         :::
-
-        Transit West now hears two paths to the bank. Its table shows only the one it picked. HomeNet has only one neighbor, so its **Send to** stays Transit West. Look at where its AS path ends.
 
         Announcing someone else's prefix to pull in their traffic is a **BGP hijack**.
       `,
@@ -239,10 +241,11 @@ export const routeHijackLab: LabDef = {
       open: 'tools',
       tools: [{ kind: 'bgp-announce', device: 'shady', target: BANK_TARGET }],
       goals: [
-        { id: 'announce', label: 'Announce 203.0.113.0/24 from [[shady]]', check: ({ sim }) => announcing(sim, BANK_PREFIX) },
+        { id: 'announce', label: 'Announce 203.0.113.0/24 from [[shady]]', objective: "[[shady]] claims the bank's prefix as its own", check: ({ sim }) => announcing(sim, BANK_PREFIX) },
         {
           id: 'home',
           label: "Open [[home]] after the announcement and see where its route to the bank ends",
+          objective: "Find out where [[home]]'s route to the bank ends now",
           hint: 'Wait for the ROUTE packets to reach HomeNet, then open it.',
           check: (ctx) => routesToShady(ctx.sim, 'home') && inspected('home')(ctx),
         },
@@ -288,7 +291,7 @@ export const routeHijackLab: LabDef = {
           label: "Alice's request ends at [[shady]]",
           check: ({ sim, since }) => happened(sim, since, (e) => e.type === 'drop' && e.device === 'shady' && e.reason === 'blackhole'),
         },
-        { id: 'east', label: 'Open [[east]] and check its route to the bank', check: inspected('east') },
+        { id: 'east', label: 'Open [[east]] and check its route to the bank', objective: 'Find out whether [[east]] was fooled too', check: inspected('east') },
       ],
       questions: [
         {
@@ -316,17 +319,17 @@ export const routeHijackLab: LabDef = {
 
         Each extra fixed bit cuts the block in half. A /24 holds 256 addresses (0 to 255 is 256 numbers, because 0 counts), so a /25 holds 128:
 
-        | Prefix | Addresses | Has the bank, 203.0.113.10? |
-        | --- | --- | --- |
-        | \`203.0.113.0/24\` | 203.0.113.0 to 203.0.113.255 | yes |
-        | \`203.0.113.0/25\` | 203.0.113.0 to 203.0.113.127 | yes |
-        | \`203.0.113.128/25\` | 203.0.113.128 to 203.0.113.255 | no |
+        | Prefix | Addresses |
+        | --- | --- |
+        | \`203.0.113.0/24\` | 203.0.113.0 to 203.0.113.255 |
+        | \`203.0.113.0/25\` | 203.0.113.0 to 203.0.113.127 |
+        | \`203.0.113.128/25\` | 203.0.113.128 to 203.0.113.255 |
 
         :::guided
-        Announce \`203.0.113.0/25\` from Shady Net. Then open [[east]] again.
+        The bank, 203.0.113.10, is in the first /25, not the second. Announce \`203.0.113.0/25\` from Shady Net. Then open [[east]] again.
         :::
         :::objective
-        Use the table to pick a smaller block that still holds the bank, and announce it from [[shady]]. Then find out whether [[east]] falls for it this time.
+        Use the table to pick a smaller block that still holds the bank, 203.0.113.10, and announce it from [[shady]]. Then find out whether [[east]] falls for it this time.
         :::
 
         > On the real internet, most networks ignore announcements more specific than /24, like a /25. So a real hijacker picks a victim with a bigger block and announces a /24 piece of it. This lab's bank owns only a /24, so you use a /25.
@@ -421,15 +424,17 @@ export const routeHijackLab: LabDef = {
 
         BankHost has published a signed record that says: only AS400 may be the origin for 203.0.113.0/24. An announcement for that block, or for any smaller block inside it, from any other origin fails the check. A router that turns on **route origin validation** checks each announcement against records like this one. If the origin isn't allowed, the router rejects the announcement. (The records are called ROAs, and they are kept in a public registry called the RPKI.)
 
+        Each router passes on only the one route it picked.
+
         :::guided
         1. In the Toolkit, turn on validation for one network. Then press [[button:open-https]] and see if Alice reaches the real bank.
         2. If she doesn't, turn that network off and try another. Find the one network that protects everyone.
+
+        If a network rejects the fake route and is left with no route at all, look at what its neighbor is passing on.
         :::
         :::objective
         Find the one network that protects everyone when it is the only one checking. Prove it: with only that network validating, Alice reaches the real bank.
         :::
-
-        Each router passes on only the one route it picked. If a network rejects the fake route and is left with no route at all, look at what its neighbor is passing on.
       `,
       focus: ['home', 'west', 'east', 'bankhost'],
       open: 'tools',

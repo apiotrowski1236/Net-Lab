@@ -242,12 +242,13 @@ export const logsLab: LabDef = {
         2. Check **Warnings and alerts only** to hide the routine lines.
         3. Type \`fail\` in the search box.
 
-        Open one of the failed sign-in lines.
+        Open one of the failed sign-in lines. They all come from the same outside address.
         :::
         :::objective
-        Narrow the log down until you find the failed sign-ins on [[files]], then open one.
+        Narrow the log down until you find the failed sign-ins on [[files]], then open one. See where they come from.
         :::
-        They all come from the same outside address, over **SSH**, a remote login program. Rule 1 on [[fw]] lets SSH in to this server so an outside support company can fix it from far away. That open door is how the sign-in attempts got through.
+
+        The sign-ins use **SSH**, a remote login program. Rule 1 on [[fw]] lets SSH in to this server so an outside support company can fix it from far away. That open door is how the attempts got through.
       `,
       open: 'logs',
       focus: ['files'],
@@ -363,6 +364,7 @@ export const logsLab: LabDef = {
         {
           id: 'missed',
           label: 'Replay the 3 a.m. upload with the signature set on',
+          objective: 'Find out if the signature set catches the 3 a.m. upload',
           hint: 'Keep the signature set on, press Replay the 3 a.m. upload, and watch the sensor’s alerts. Nothing new should appear.',
           check: ({ sim, since }) => missedUpload(sim, since),
         },
@@ -389,19 +391,21 @@ export const logsLab: LabDef = {
       id: 'baseline',
       title: 'Baseline',
       body: md`
-        **Anomaly-based** detection works the other way. First it records a **baseline** from a clean, normal week of saved traffic. The baseline shows who talks to whom, how much, and at what hours. Then it gives each connection a **deviation** score. The score adds 1 for each odd thing: outside office hours, an address the computer never uses, and an upload over 10 times its usual size.
+        **Anomaly-based** detection works the other way. First it records a **baseline** from a clean, normal week of saved traffic. The baseline shows who talks to whom, how much, and at what hours. Then it gives each connection a **deviation** score. The score adds 1 for each odd thing: outside office hours, an address the computer never uses, and an upload over 10 times its usual size. The **tolerance** is the deviation that sets off an alert.
 
         :::guided
         1. Press **Record a clean-week baseline** below.
-        2. In [[nids]]'s **Detection** section, set the **tolerance** to **Medium**. The tolerance is the deviation that sets off an alert.
+        2. In [[nids]]'s **Detection** section, set the tolerance to **Medium**.
         3. Turn on **anomaly detection** there too.
         4. Press **Replay the 3 a.m. upload** again, then **Replay the 2 a.m. backup**.
+
+        Watch which replays raise an alert. The table in [[nids]]'s Detection section keeps each replay's score.
         :::
         :::objective
-        Record a clean-week baseline. Then turn on **anomaly detection** on [[nids]], with its **tolerance** at **Medium**. The tolerance is the deviation that sets off an alert. Test it on the 3 a.m. upload and on the 2 a.m. backup.
+        Set up **anomaly detection** on [[nids]] so it catches the 3 a.m. upload. It needs a clean-week baseline first. Then test it on the 2 a.m. backup.
         :::
 
-        The backup is normal work. Every afternoon [[backup]] sends a small copy of the records to a backup site outside the utility, so that address is already in the baseline. Once a month, at 2 a.m., it sends the full 40 MB. Watch which replays raise an alert. The table in [[nids]]'s Detection section keeps each replay's score.
+        The backup is normal work. Every afternoon [[backup]] sends a small copy of the records to a backup site outside the utility, so that address is already in the baseline. Once a month, at 2 a.m., it sends the full 40 MB.
       `,
       setup: signaturesOn,
       open: { inspect: 'nids' },
@@ -457,12 +461,14 @@ export const logsLab: LabDef = {
         1. Turn on **Prevention mode** in [[nids]]'s Detection section.
         2. Press **Replay the MAC flood**.
         3. Press **Replay the 2 a.m. backup** again.
+
+        Watch what the sensor does to each one.
         :::
         :::objective
-        Put [[nids]] in prevention mode. Then test it on the MAC flood and on the 2 a.m. backup.
+        Put [[nids]] in prevention mode. Then find out what it does to the MAC flood and to the 2 a.m. backup.
         :::
 
-        Watch what the sensor does to each one. In the MAC flood, [[mal]] sends [[sw]] frames from many made-up MAC addresses. The switch keeps an **address table** of which MAC is on which port. When the table fills up, the switch forgets the real devices and sends their frames out every port, so the laptop sees everyone's traffic.
+        In the MAC flood, [[mal]] sends [[sw]] frames from many made-up MAC addresses. The switch keeps an **address table** of which MAC is on which port. When the table fills up, the switch forgets the real devices and sends their frames out every port, so the laptop sees everyone's traffic.
       `,
       setup: anomalyAtMedium,
       open: { inspect: 'nids' },
@@ -474,6 +480,7 @@ export const logsLab: LabDef = {
         {
           id: 'port-shut',
           label: 'Replay the MAC flood with prevention on',
+          objective: 'See what prevention mode does about the MAC flood',
           hint: 'Turn on prevention, then press Replay the MAC flood and watch what the sensor does to the laptop’s port.',
           check: ({ sim, since }) =>
             !!sim.dev('sw').switchSec?.ports[PORT.mal]?.shutdown && sensorLogged(sim, since, (e) => e.source === 'ips' && e.fields?.port === PORT.mal),
@@ -481,6 +488,7 @@ export const logsLab: LabDef = {
         {
           id: 'backup-blocked',
           label: 'Replay the 2 a.m. backup with prevention on',
+          objective: 'See what prevention mode does to the 2 a.m. backup',
           hint: 'With prevention on, press Replay the 2 a.m. backup and watch what the sensor does to the backup server.',
           check: ({ sim, since }) => sensorLogged(sim, since, (e) => e.source === 'ips' && e.fields?.blocked === IP.backup),
         },
@@ -591,7 +599,7 @@ export const logsLab: LabDef = {
         4. Set a threshold that catches all three real attacks in the score table with at most one false alert. The table holds a sample of the night's events.
         :::
         :::objective
-        Have the AI score the night's events. Try both ends first, 1.00 and 0.00, and see how many real attacks are caught and how many false alerts you get. Then find a threshold where all three real attacks in the score table become alerts, with no more than one false alert. The table holds a sample of the night's events.
+        Have the AI score the night's events. Then find a threshold where all three real attacks in the score table become alerts, with no more than one false alert. The table holds a sample of the night's events. On the way, try both ends, 1.00 and 0.00.
         :::
       `,
       open: { inspect: 'siem' },
@@ -669,27 +677,34 @@ export const logsLab: LabDef = {
 
         1. A connection to a **known malicious IP**.
         :::guided
-        Search \`threat-feed\`.
+        Search \`threat-feed\`. The match is tagged \`known-c2\`.
         :::
-        A **threat feed** is a shared list of bad addresses, and [[fw]] tags any match. This one is \`known-c2\`, a command-and-control server that sends orders to computers an attacker controls. No rule blocks that address, so the connection went through.
+        A **threat feed** is a shared list of bad addresses, and [[fw]] tags any match. This one is a command-and-control server, which sends orders to computers an attacker controls. No rule blocks that address, so the connection went through.
         2. An **unauthorized scan**, one outside address trying many ports in a row.
         :::guided
         Search \`port-scan\`.
         :::
         3. Pings to the **broadcast address**, which reaches every device on the network.
         :::guided
-        Search \`${BROADCAST}\`.
+        Search \`${BROADCAST}\`. These pings came from the address that scanned the utility. Rule 5 on [[fw]] blocked them. The log calls each ping an \`echo-request\`.
         :::
         :::objective
         On this network, it's \`${BROADCAST}\`.
         :::
-        These came from the address that scanned the utility, testing for a **smurf attack**. In that attack the pings carry a victim's address as the sender, so every device that answers floods the victim. Rule 5 on [[fw]] blocked them. Ping uses the **ICMP** protocol, and the log calls each ping an \`echo-request\`.
+        Pings like these can test for a **smurf attack**. In that attack the pings carry a victim's address as the sender, so every device that answers floods the victim. Ping uses the **ICMP** protocol.
         4. **SSH** on port **443**, the usual port for HTTPS, secure web traffic.
         :::guided
-        Search \`app=ssh\`.
+        Search \`app=ssh\`. [[fw]] labels each connection with its program.
         :::
 
-        The first and fourth clues come from [[pc2]], which points to malware on Raj's PC. Signatures have a rule for the first three. For the fourth, [[fw]] labels the program \`app=ssh\`, but rule 3, which lets anything out to port 443, only checks the port.
+        :::guided
+        The first and fourth clues come from [[pc2]], which points to malware on Raj's PC.
+        :::
+        :::objective
+        Once you have all four, see which computer the first and fourth come from.
+        :::
+
+        Signatures have a rule for the first three. The fourth gets past rule 3 on [[fw]], which lets anything out to port 443 and only checks the port.
       `,
       open: 'logs',
       focus: ['fw', 'pc2'],

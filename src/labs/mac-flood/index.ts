@@ -161,8 +161,8 @@ export const macFloodLab: LabDef = {
       `,
       focus: ['sw', 'mallory'],
       goals: [
-        { id: 'switch', label: 'Open the Office switch in the inspector', check: inspected('sw') },
-        { id: 'mallory', label: 'Open Mallory in the inspector', check: inspected('mallory') },
+        { id: 'switch', label: 'Open the Office switch in the inspector', objective: "Find [[sw]]'s MAC address table", check: inspected('sw') },
+        { id: 'mallory', label: 'Open Mallory in the inspector', objective: "Look inside [[mallory]]'s laptop", check: inspected('mallory') },
       ],
       questions: [
         {
@@ -351,6 +351,7 @@ export const macFloodLab: LabDef = {
         {
           id: 'opened',
           label: 'Open the attendance frame in the Capture tab',
+          objective: 'Read the attendance Mallory caught',
           hint: 'In the **Capture** tab, click the line that says **GET /attendance**.',
           check: openedFrame('mallory', isAttendance),
         },
@@ -390,17 +391,17 @@ export const macFloodLab: LabDef = {
         Open the **Logs** tab and read [[sw]]'s log.
         :::
         Each line starts with a code. The words after it say what happened.
+
         :::guided
         Scroll up to find the lines that say the table is full, and click one to see its details.
 
         Then click [[sw]] and look at its **Ports and port security** table. Count the MAC addresses on each port.
         :::
         :::objective
-
-        Find the lines in [[sw]]'s log that say its MAC address table is full, and open one. Then find out how many MAC addresses each of its ports has.
-
+        Find the signs of a flood in [[sw]]'s log, and open one of those lines. Then check how many MACs each of the switch's ports has, to find where the flood comes in.
         :::
-        A PC or a printer has one.
+
+        A PC or a printer has one MAC address.
       `,
       focus: ['sw'],
       open: 'logs',
@@ -409,10 +410,11 @@ export const macFloodLab: LabDef = {
         {
           id: 'log',
           label: 'Open a "MAC address table full" line in the switch\'s log',
+          objective: "Open a log line that shows the flood",
           hint: 'In the **Logs** tab, click a line that starts with %SW_MATM-4-TABLE_FULL.',
           check: openedLog((e) => e.device === 'sw' && e.source === 'mac-table'),
         },
-        { id: 'inspect', label: 'Open the Office switch and check its ports', check: inspected('sw') },
+        { id: 'inspect', label: 'Open the Office switch and check its ports', objective: "Check [[sw]]'s ports for signs of the flood", check: inspected('sw') },
       ],
       questions: [
         {
@@ -460,7 +462,7 @@ export const macFloodLab: LabDef = {
         5. Press **Ms. Ortiz sends attendance** to check that her data stays private.
         :::
         :::objective
-        Set up port security on port 7 of [[sw]]: one MAC at most, and shut the port down on a violation. Let port security do the shutting, not you. Then let [[mallory]] flood again, and check that Ms. Ortiz's attendance stays private.
+        Set up port security on port 7 of [[sw]] so that a flood shuts the port down on its own. Don't shut it by hand. Then let [[mallory]] flood again, and check that Ms. Ortiz's attendance stays private.
         :::
       `,
       focus: ['sw', 'mallory'],
@@ -529,17 +531,16 @@ export const macFloodLab: LabDef = {
         Find the [[printer]]'s MAC address. Set port 5 of [[sw]] to let only that MAC in, and to drop frames from any other MAC while the port stays on.
         :::
 
-        **As Mallory**, copy the printer's MAC. It is on a sticker on the printer's back. Sending someone else's MAC address is called **MAC spoofing**.
+        **As Mallory**, get past the filter. Sending someone else's MAC address is called **MAC spoofing**.
 
         :::guided
-        3. In the **Toolkit**, type the printer's MAC into the **MAC changer** and press **Change MAC**.
+        3. Copy the printer's MAC. It is on a sticker on the printer's back. In the **Toolkit**, type it into the **MAC changer** and press **Change MAC**.
         4. Press **Mallory takes the printer's cable**, then **Mallory pings the records server**.
         :::
         :::objective
-
-        Make [[mallory]]'s laptop send the printer's MAC. Then move her onto the printer's cable, and ping the [[records]].
-
+        Move [[mallory]]'s laptop onto the printer's cable so the switch lets her frames through, and ping the [[records]]. The printer's MAC is on a sticker on its back.
         :::
+
         A **ping** is a short test message that asks a device to reply.
       `,
       focus: ['printer', 'sw', 'mallory'],
@@ -558,6 +559,7 @@ export const macFloodLab: LabDef = {
         {
           id: 'spoof',
           label: "Mallory's laptop sends the printer's MAC",
+          objective: "Mallory's laptop passes as the printer",
           hint: "Type the printer's MAC into the **MAC changer** and press **Change MAC**. Check every digit against the printer's MAC.",
           check: ({ sim }) => sim.dev('mallory').ifaces[0].mac === MAC.printer,
         },

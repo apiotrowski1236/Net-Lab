@@ -86,3 +86,8 @@ export function hintBlocks(src: string): { blocks: HintBlock[]; error?: string }
 export function hasHintToggle(lab: { steps: { body: string }[] }): boolean {
   return lab.steps.some((s) => hintBlocks(s.body).blocks.length > 0);
 }
+
+/** A goal's text as a student sees it with step-by-step hints on or off. */
+export function goalLabel(g: { label: string; objective?: string }, on: boolean): string {
+  return on ? g.label : (g.objective ?? g.label);
+}
