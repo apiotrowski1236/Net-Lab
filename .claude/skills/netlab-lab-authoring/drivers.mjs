@@ -8,7 +8,8 @@
 // shutting a switch port, the wireless alarms card, and the
 // Logs tab (open a line, cite a line), and the smurf Echo tool and
 // Directed broadcasts switch, and net-audit's vulnerability scanner, risk
-// register, and Security settings.
+// register, and Security settings, and data-info's demos (survey, bias,
+// scatter plot, sources, metadata, scale).
 
 const SECURITY = { open: 'Open', wep: 'WEP', wpa: 'WPA', wpa2: 'WPA2', wpa3: 'WPA3' };
 const POWER = { 1: 'Lowest', 2: 'Low', 3: 'High', 4: 'Highest' };
@@ -78,6 +79,7 @@ async function drive(c, i, step, m) {
     log(`  open finding: ${findingName(m.id)}`);
     return true;
   }
+  if ('demo' in m && (await infoDemo(c, step, m))) return true;
   if (!('tool' in m)) return false;
 
   const a = m.tool;
@@ -313,5 +315,58 @@ async function auditMove(c, i, step, a) {
     if (a.auth) await sec.getByRole('group', { name: 'VPN sign-in' }).getByRole('button', { name: VPN_AUTH[a.auth], exact: true }).click();
     log(`  ${labels[a.device]} VPN: ${a.splitTunneling === false ? 'split tunneling off' : ''}${a.auth ? ` sign-in ${VPN_AUTH[a.auth]}` : ''}`);
   }
+  return true;
+}
+
+/**
+ * data-info's demos: the survey's Count button and clean-to menus, the bias
+ * picker, the scatter plot's day counts, axis menus, and trend line, the
+ * sources' Use buttons, the metadata edits, and the scale picker. Returns
+ * false for any other demo, so clickthrough.mjs's doDemo drives it.
+ */
+const INFO_KINDS = ['survey', 'bias', 'scatter', 'sources', 'metadata', 'scale'];
+async function infoDemo(c, step, m) {
+  const spec = step.demos?.find((d) => d.id === m.demo);
+  if (!spec || !INFO_KINDS.includes(spec.kind)) return false;
+  const { page, log } = c;
+  const stage = page.locator(`[data-demo="${m.demo}"]`);
+  const input = m.input;
+  const press = async (sel, what) => {
+    const btn = stage.locator(sel);
+    if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
+    log(`  ${what}`);
+  };
+  if ('tally' in input) {
+    await stage.locator('.survey-count').click();
+    log('  press Count the answers');
+  } else if ('clean' in input) {
+    const box = stage.locator(`select[data-answer="${input.clean.replace(/"/g, '\\"')}"]`);
+    await box.selectOption(input.to);
+    log(`  clean ${JSON.stringify(input.clean)} to ${input.to || 'Leave as typed'}`);
+  } else if ('where' in input) {
+    await press(`[data-where="${input.where}"]`, `post it: ${input.where}`);
+  } else if ('size' in input) {
+    await press(`[data-size="${input.size}"]`, `collect ${input.size} answers`);
+  } else if ('days' in input) {
+    await press(`[data-days="${input.days}"]`, `plot ${input.days} days`);
+  } else if ('axis' in input) {
+    await stage.locator(`select[data-axis="${input.axis}"]`).selectOption(input.to);
+    log(`  ${input.axis} axis: ${input.to}`);
+  } else if ('line' in input) {
+    const btn = stage.locator('.scatter-line');
+    if ((await btn.getAttribute('aria-pressed')) !== String(input.line)) await btn.click();
+    log(`  trend line ${input.line ? 'on' : 'off'}`);
+  } else if ('source' in input) {
+    const btn = stage.locator(`[data-source="${input.source}"]`);
+    if ((await btn.getAttribute('aria-pressed')) !== String(input.on)) await btn.click();
+    log(`  source ${input.source}: ${input.on ? 'on' : 'off'}`);
+  } else if ('meta' in input) {
+    await stage.locator(`[data-meta="${input.meta}"]`).click();
+    log(`  metadata edit: ${input.meta}`);
+  } else if ('dataset' in input) {
+    await press(`[data-dataset="${input.dataset}"]`, `data set: ${input.dataset}`);
+  } else if ('computers' in input) {
+    await press(`[data-computers="${input.computers}"]`, `${input.computers} computers`);
+  } else throw new Error(`clickthrough has no UI driver for ${spec.kind} input ${JSON.stringify(input)}. Add one in drivers.mjs infoDemo.`);
   return true;
 }

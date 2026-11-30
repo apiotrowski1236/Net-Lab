@@ -53,7 +53,7 @@ export const CURRICULA: Curriculum[] = [
     heading: 'Hands-on lessons',
     intro: LESSON_INTRO,
     noun: 'lesson',
-    labs: ['binary-numbers', 'compression'],
+    labs: ['binary-numbers', 'compression', 'data-info'],
     stubs: [],
   },
   {
