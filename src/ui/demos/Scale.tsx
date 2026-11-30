@@ -1,4 +1,4 @@
-import { COMPUTERS, duration, HOLDS, SCALE_ORDER, SCALE_SETS, scaleRun } from '../../demos/infoData';
+import { COMPUTERS, duration, HOLDS, RATE, SCALE_ORDER, SCALE_SETS, scaleRun } from '../../demos/infoData';
 import type { ScaleState } from '../../demos/scale';
 import type { ScaleSpec } from '../../demos/types';
 import { n } from './pictureParts';
@@ -37,7 +37,7 @@ export function ScaleView({ spec, state: s, send }: DemoViewProps<ScaleSpec, Sca
         </div>
       </div>
       <p class="small muted scale-total">
-        {set.name}: {n(set.answers)} answers. Each computer counts {n(100_000)} answers a minute and holds at most {n(HOLDS)}.
+        {set.name}: {n(set.answers)} answers. Each computer counts {n(RATE)} answers a minute and holds at most {n(HOLDS)}.
       </p>
       <div class={`scale-grid n${s.computers}`} role="img" aria-label={`${s.computers} ${s.computers === 1 ? 'computer' : 'computers'}, each ${r.fits ? `${Math.round(full * 100)}% full` : 'overflowing'}`}>
         {Array.from({ length: s.computers }, (_, i) => (

@@ -259,7 +259,7 @@ export const dataInfoLab: LabDef = {
           options: [
             { id: 'heat', text: 'Ice cream sells less on hot days', feedback: 'All 60 days show the opposite. The first 3 days happened to include a storm and a swim meet.' },
             { id: 'lines', text: 'Trend lines are always wrong', feedback: 'With 60 days, the trend line fits the dots well. The problem was how little data the first line had.' },
-            { id: 'temps', text: 'The temperatures were measured wrong', feedback: 'The temperatures are fine. A storm closed the pool on day 1, and a swim meet filled it on day 2. Those unusual days pulled 3 dots the wrong way.' },
+            { id: 'temps', text: 'The temperatures were measured wrong', feedback: 'The temperatures are fine. A storm closed the pool on day 1, and a swim meet filled it on day 2. Those two unusual days pulled the line the wrong way.' },
             { id: 'few', text: 'Only 3 days, and 2 were unusual', correct: true },
           ],
           explain: 'With 3 dots, two unusual days were enough to flip the line. With 60 days, those outliers barely move it.',
@@ -606,7 +606,7 @@ export const dataInfoLab: LabDef = {
         {
           id: 'clean',
           label: 'Clean every time to one format, and flag the ones that can\'t be cleaned.',
-          hint: '16:05 is 4 hours past noon. A day has no hour 25.',
+          hint: '16:00 is 4 hours past noon, so 16:05 is 4:05 PM. A day has no hour 25.',
           check: did('bus', 'clean'),
         },
       ],
