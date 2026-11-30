@@ -346,10 +346,11 @@ export const deviceAnalysisLab: LabDef = {
       focus: [WEB],
       tools: [term(['ss', 'ufw'])],
       goals: [
-        { id: 'inspect', label: 'Click web01 on the map and find its firewall rules', check: inspected(WEB) },
+        { id: 'inspect', label: 'Click web01 on the map and find its firewall rules', objective: "Find [[web01]]'s firewall rules", check: inspected(WEB) },
         {
           id: 'ss',
           label: 'List the listening ports with ss -tuln',
+          objective: 'Find which ports [[web01]] is listening on',
           hint: 'Type ss -tuln in the Terminal and press Enter.',
           check: ran((cmd, line) => cmd === 'ss' && /-\w*l/.test(line)),
         },
@@ -474,7 +475,7 @@ export const deviceAnalysisLab: LabDef = {
         \`\`\`
         :::
         :::objective
-        Use \`grep\` to list every Failed password line in /var/log/auth.log, with its row number. \`grep\` prints the lines of a file that contain some text, and \`-n\` adds the row numbers (the Terminal calls them line numbers).
+        Use \`grep\` to list the spray's lines in /var/log/auth.log, with their row numbers. You choose the text to search for. \`grep\` prints the lines of a file that contain some text, and \`-n\` adds the row numbers (the Terminal calls them line numbers).
         :::
       `,
       tools: [logs(['auth']), term(['grep', 'tail'])],
@@ -528,9 +529,21 @@ export const deviceAnalysisLab: LabDef = {
         | SPT= and DPT= | the source port, and the destination port: the service it tried to reach |
         | SYN | the first packet of a new connection |
 
-        Open **ufw.log**. Look for a burst of lines from one address that try many different ports within a second or two. That's a **port scan**: a program like nmap tries port after port to see which ones answer. A scan often comes first in an attack, because it shows the attacker which services to go after.
+        In a **port scan**, a program like nmap tries port after port to see which ones answer. A scan often comes first in an attack, because it shows the attacker which services to go after.
 
+        :::guided
+        Open **ufw.log**. Look for a burst of lines from one address that try many different ports within a second or two. That's the port scan.
+        :::
+        :::objective
+        Find the weekend's port scan in ufw.log.
+        :::
+
+        :::guided
         Some of the scan's tries aren't in ufw.log. Ports the rules allow, like 80 and 443, answered, and ufw writes nothing when it allows a packet. See it happen: [[button:rescan]]
+        :::
+        :::objective
+        Some of the scan's tries aren't in ufw.log. Replay the scan, and work out which ones and why.
+        :::
 
         Your tests in step 2 and this replay add new lines at the bottom of ufw.log. The questions ask about the weekend's lines, above them.
       `,
@@ -576,17 +589,12 @@ export const deviceAnalysisLab: LabDef = {
         1. Press **Bigger** on the Terminal, so the whole rule list fits. Type \`sudo ufw deny from 203.0.113.77\`. Then type \`ufw status numbered\` to see where the new rule went.
         2. Replay the spray: [[button:spray]]
         3. Read the result under the button. Did your rule stop it?
+        4. If the spray still got through, the problem is the order of the rules. Delete your rule first: \`ufw delete N\` deletes rule number N. (A real server asks you to confirm a delete with y. This one skips that.) Then \`ufw insert N\` followed by a rule puts it at position N, like \`ufw insert 1 deny from 203.0.113.77\`. Replay the spray again.
         :::
         :::objective
         Add a ufw rule that denies 203.0.113.77, then replay the spray. Did your rule stop it? \`ufw deny from\` followed by an address adds a rule that blocks that address, and \`ufw status numbered\` lists the rules with their numbers.
-        :::
 
-        If the spray still got through, the problem is the order of the rules.
-        :::guided
-        Delete your rule first: \`ufw delete N\` deletes rule number N. (A real server asks you to confirm a delete with y. This one skips that.) Then \`ufw insert N\` followed by a rule puts it at position N, like \`ufw insert 1 deny from 203.0.113.77\`. Replay the spray again.
-        :::
-        :::objective
-        Put your rule where ufw checks it before the rule that lets the spray in. Then replay the spray again. \`ufw delete N\` deletes rule number N, and \`ufw insert N\` followed by a rule puts it at position N.
+        If the spray still got through, work out why and fix it. Then replay the spray again. \`ufw delete N\` deletes rule number N, and \`ufw insert N\` followed by a rule puts it at position N.
         :::
       `,
       tools: [term(['ufw', 'grep', 'tail'])],
@@ -703,7 +711,7 @@ export const deviceAnalysisLab: LabDef = {
         Press [[button:botnet]] once. Each press comes from a new address and makes 3 guesses, under fail2ban's limit of 5.
         :::
         :::objective
-        Let the botnet try once, and see what fail2ban does. Each try comes from a new address and makes 3 guesses, under fail2ban's limit of 5.
+        Let the botnet try once. Find out what fail2ban does about it, and why.
         :::
 
         A **countermeasure** is anything that defends against an attack. The strongest one here takes away what the attack needs: passwords. Jo and Bayline Farms already sign in with keys, so nobody needs a password to reach this server.
@@ -801,8 +809,8 @@ export const deviceAnalysisLab: LabDef = {
         2. **No FTP.** Delete the rule that allows 21/tcp.
         :::
         :::objective
-        1. **SSH from the office only.** Replace the rule that lets SSH in from Anywhere with one that lets it in only from the office network, at the same number.
-        2. **No FTP.** Remove the rule that lets FTP in.
+        1. **SSH from the office only.** Change the rules so SSH gets in from the office network and nowhere else.
+        2. **No FTP.** Close FTP.
 
         To allow one network on one port, the command looks like \`ufw insert N allow from NETWORK to any port PORT proto tcp\`, with your own values for N, NETWORK, and PORT.
         :::
@@ -971,7 +979,12 @@ export const deviceAnalysisLab: LabDef = {
         | 404 | not found: no such page |
         | 400 | bad request, refused |
 
+        :::guided
         Open **access.log**. Most lines are customers using web browsers. Then find the lines from 203.0.113.140, the address from ufw.log. Its user agent is curl, a command-line tool, not a browser.
+        :::
+        :::objective
+        In access.log, find the requests from 203.0.113.140, the address from ufw.log, and see what program sent them.
+        :::
 
         First, it asked for files that websites sometimes show to everyone by mistake: /.env (passwords and settings), /.git/config (if anyone can download it, they can often download the site's whole code history too), and admin pages. Every answer was 404. Looking for weak spots like this is **reconnaissance**.
 

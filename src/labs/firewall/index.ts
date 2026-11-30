@@ -140,8 +140,8 @@ export const firewallLab: LabDef = {
       `,
       focus: ['web', 'files'],
       goals: [
-        { id: 'web', label: 'Open [[web]] and read its open ports', check: inspected('web') },
-        { id: 'files', label: 'Open [[files]] and read its open ports', check: inspected('files') },
+        { id: 'web', label: 'Open [[web]] and read its open ports', objective: 'Find the open ports on [[web]]', check: inspected('web') },
+        { id: 'files', label: 'Open [[files]] and read its open ports', objective: 'Find the open ports on [[files]]', check: inspected('files') },
       ],
       questions: [
         {
@@ -175,7 +175,7 @@ export const firewallLab: LabDef = {
         3. The file server has port 445 open for file sharing. Press **Connect** next to it.
         :::
         :::objective
-        Map the hospital from the internet. Scan the server network, \`${SERVER_NET}\`, and the staff network, \`${STAFF_NET}\`. The **/24** means every address from 10.0.1.1 to 10.0.1.254. Then use what you find to get into file sharing on [[files]], port 445.
+        Map the hospital from the internet. Scan the server network, \`${SERVER_NET}\`, and the staff network, \`${STAFF_NET}\`. The **/24** means every address from 10.0.1.1 to 10.0.1.254. Then use what you find to reach the patient records on [[files]].
         :::
 
         The scan also finds routers. 10.0.1.1 belongs to the hospital's **ISP** (internet service provider), the company that connects it to the internet. 10.0.1.2 and 10.0.2.1 are both the hospital's own router: a router has an address on each network it joins. (The scanner skips addresses no computer uses. A real hospital would also hide these addresses from the internet, which this lab skips.)
@@ -306,7 +306,7 @@ export const firewallLab: LabDef = {
         Press **Add a rule** and make it: **ALLOW**, **in**, **TCP**, from **any**, to **${WEB}**, port **443**. Put 443 in the port box after "to", and leave the port after "from" as **any**. Then test all three buttons.
         :::
         :::objective
-        Add one rule to [[fwA]] that lets anyone on the internet reach the web app on [[web]], ${WEB}. The web app uses HTTPS: TCP, port 443. Then test it: the patient books an appointment, and the attacker's SSH and ping are still blocked.
+        Add one rule to [[fwA]] that lets patients reach the web app and nothing else. The web app runs on [[web]], ${WEB}, over HTTPS: TCP, port 443. Test all three buttons after your change.
         :::
 
         Firewall A is **stateful**: it remembers each conversation it lets through, and lets that conversation's replies back.
@@ -426,6 +426,7 @@ export const firewallLab: LabDef = {
         2. Nothing may start a conversation into the staff network. Not the internet, and not the web server.
 
         Firewall B's outside is the side toward the web server and the internet.
+
         :::guided
         So a packet from the nurse station crosses it going **out**. Write the rule for requirement 1. Requirement 2 needs no rule: the implicit deny covers it. Firewall B is stateful too, so replies come back in. Then test the buttons.
         :::
@@ -495,12 +496,13 @@ export const firewallLab: LabDef = {
         These firewalls write a **log**: a line for each packet they deny. Defenders read logs to spot attacks.
 
         :::guided
-        Use [[attacker]]'s **Port scanner** again. Scan \`${SERVER_NET}\` and \`${STAFF_NET}\` again.
+        Use [[attacker]]'s **Port scanner** again. Scan \`${SERVER_NET}\` and \`${STAFF_NET}\` again. In step 2 these scans found every computer, and port 445 on the file server. See what they find now.
         :::
         :::objective
-        As [[attacker]], scan both hospital networks again: \`${SERVER_NET}\` and \`${STAFF_NET}\`.
+        As [[attacker]], scan both hospital networks again: \`${SERVER_NET}\` and \`${STAFF_NET}\`. Compare what you find with your scans from step 2.
         :::
-        In step 2 these scans found every computer, and port 445 on the file server. See what they find now. (10.0.1.1 still answers. It's the ISP's router, outside Firewall A.)
+
+        (10.0.1.1 still answers. It's the ISP's router, outside Firewall A.)
 
         :::guided
         Then open the **Logs** tab and click a DENY line from the attacker, ${ATTACKER}, in Firewall A's log.
@@ -524,6 +526,7 @@ export const firewallLab: LabDef = {
         {
           id: 'line',
           label: 'Open a DENY line from the attacker in Firewall A’s log',
+          objective: 'Find where Firewall A recorded blocking the attacker',
           hint: `In the **Logs** tab, click a line that starts with DENY and shows ${ATTACKER}.`,
           check: openedLog((e) => e.device === 'fwA' && e.fields?.action === 'deny' && e.fields?.src === ATTACKER),
         },

@@ -236,7 +236,7 @@ export const watchTheAirLab: LabDef = {
         > Everything in this lab happens inside a simulation. Setting up a fake access point or a jammer outside a lab like this one is illegal. The radio model is simple: the signal fades with distance, and walls don't block it.
       `,
       focus: ['wap', 'wap2'],
-      goals: [{ id: 'look', label: 'Open [[wap]] and read its approved access points', check: inspected('wap') }],
+      goals: [{ id: 'look', label: 'Open [[wap]] and read its approved access points', objective: 'Find the access points the shelter put up', check: inspected('wap') }],
       questions: [
         {
           id: 'why-list',
@@ -269,17 +269,16 @@ export const watchTheAirLab: LabDef = {
 
         A network that isn't on the list could be a **rogue access point**: a box someone plugged into the shelter's wired network. Anyone can join an open box without a password. (The map shows the box on its wall jack, Hallway jack, because this is a simulation. On a real network you only have the scan and the switch log.)
 
+        On the wire, a device's address is called its **MAC**. In this lab the box's MAC matches its BSSID.
+
         :::guided
         3. Open the **Logs** tab and choose [[lansw]]. Click the **MAC_NEW** line for the box's port, then press **Cite this line as evidence**.
            - A **LINK** line only says a port came up. It doesn't say what was plugged in, so it doesn't count.
-           - A **MAC_NEW** line names a new device and its port. On the wire, a device's address is called its **MAC**. In this lab the box's MAC matches its BSSID.
+           - A **MAC_NEW** line names a new device and its port.
         4. Click [[lansw]], press **Edit** on that port, then press **Shut port down**. It takes effect at once, so you don't need to press Save.
         :::
         :::objective
-        Find the line in the [[lansw]] log that proves which port the box is plugged into, and cite it as evidence. Then shut that port.
-
-        - A **LINK** line only says a port came up. It doesn't say what was plugged in, so it doesn't count.
-        - A **MAC_NEW** line names a new device and its port. On the wire, a device's address is called its **MAC**. In this lab the box's MAC matches its BSSID.
+        Find the line in the [[lansw]] log that proves which port the box is plugged into, and cite it as evidence. A line that only says a port came up doesn't prove what was plugged in. Then shut that port.
         :::
       `,
       setup: seedRogue,
@@ -398,7 +397,7 @@ export const watchTheAirLab: LabDef = {
         4. The copy's server kept Mr. Okafor's login, so it has to change. Press **Give Mr. Okafor a new login and save the profile**.
         :::
         :::objective
-        Find where the copy is hiding, and take it off the air. Two networks are now named ${SSID}. Measure the one whose BSSID is not on the approved list, from three spots. The copy's server kept Mr. Okafor's login, so it has to change, and his phone needs a saved profile.
+        Find where the copy is hiding, and take it off the air. Two networks are now named ${SSID}, so make sure you measure the copy. The copy's server kept Mr. Okafor's login, so it has to change, and his phone needs a saved profile.
         :::
 
         (The map already shows the radio because this is a simulation. In a real building you only have the readings. The card also knows how loud the copy is. A real tool has to guess, so its answer is rougher.)
@@ -415,8 +414,13 @@ export const watchTheAirLab: LabDef = {
           hint: 'Pick the network with BSSID ' + BSSID.twin + ' and measure from all three spots.',
           check: ({ sim }) => locatedTwin(sim),
         },
-        { id: 'off', label: 'Unplug the radio', check: ({ sim }) => !!sim.dev('twin').wifi!.off },
-        { id: 'profile', label: "Give Mr. Okafor a new login and save the profile", check: ({ sim }) => !!sim.dev('visitor').wifiClient?.profile && onReal(sim, 'visitor') },
+        { id: 'off', label: 'Unplug the radio', objective: 'The copy is off the air', check: ({ sim }) => !!sim.dev('twin').wifi!.off },
+        {
+          id: 'profile',
+          label: "Give Mr. Okafor a new login and save the profile",
+          objective: "The stolen login stops working, and Mr. Okafor's phone checks the server from now on",
+          check: ({ sim }) => !!sim.dev('visitor').wifiClient?.profile && onReal(sim, 'visitor'),
+        },
       ],
       questions: [
         {
@@ -502,7 +506,7 @@ export const watchTheAirLab: LabDef = {
         3. Open the **Logs** tab and click the newest noise line from Shelter Wi-Fi.
         :::
         :::objective
-        Find three pieces of evidence. Is port 1 on [[lansw]], where the access point is plugged in, up? How much noise does the [[desk]] hear on each channel? What does the newest noise line in the [[wap]] log say?
+        Find three pieces of evidence: one from the wire, one from the air, and one from the [[wap]] log. The access point is plugged into port 1 on [[lansw]].
         :::
 
         (The scan can still list Shelter-WiFi, because a scanner only needs to hear the access point sometimes. Staying connected needs most messages to get through.)
@@ -516,9 +520,9 @@ export const watchTheAirLab: LabDef = {
       open: 'tools',
       tools: [SCAN, LOGS],
       goals: [
-        { id: 'port', label: 'Check the access point\'s port on [[lansw]]', check: inspected('lansw') },
-        { id: 'scan', label: 'Scan from the [[desk]] and read the noise', check: ({ sim, since }) => scannedSince(sim, since) },
-        { id: 'log', label: 'Open the newest noise line in the log', hint: 'In the Logs tab, type "noise" in the search box. Uncheck **Warnings and alerts only** if it is checked.', check: openedLog((e) => noiseLine(e) && Number(e.fields?.noise) > 50) },
+        { id: 'port', label: 'Check the access point\'s port on [[lansw]]', objective: 'Find out if the access point is still up on [[lansw]]', check: inspected('lansw') },
+        { id: 'scan', label: 'Scan from the [[desk]] and read the noise', objective: 'Measure the noise the [[desk]] hears', check: ({ sim, since }) => scannedSince(sim, since) },
+        { id: 'log', label: 'Open the newest noise line in the log', objective: 'Find what the [[wap]] last logged about noise', hint: 'In the Logs tab, type "noise" in the search box. Uncheck **Warnings and alerts only** if it is checked.', check: openedLog((e) => noiseLine(e) && Number(e.fields?.noise) > 50) },
       ],
       questions: [
         {
@@ -551,7 +555,7 @@ export const watchTheAirLab: LabDef = {
         3. Open the newest noise line from Shelter Wi-Fi in the Logs tab. It is a notice, so make sure **Warnings and alerts only** is off. Compare it with the line from the jamming.
         :::
         :::objective
-        Start movie night. Then check the noise the [[desk]] hears and the newest noise line in the [[wap]] log (it is a notice, not a warning). Compare both with what you found during the jamming.
+        Start movie night. Then collect the same evidence from the air and the [[wap]] log as during the jamming, and compare. (The newest noise line is a notice, not a warning.)
         :::
 
         (Real Wi-Fi tools show a crowd as a busy channel, not as noise. This lab shows a crowd and a jammer on one noise scale to keep it simple.)
@@ -574,8 +578,8 @@ export const watchTheAirLab: LabDef = {
       actions: [movieNight],
       goals: [
         { id: 'busy', label: 'Start movie night', check: ({ sim }) => (sim.dev('wap').wids?.crowd ?? 0) >= MOVIE_CROWD },
-        { id: 'scan', label: 'Scan from the [[desk]] during movie night', check: ({ sim, since }) => scannedInMovieNight(sim, since) },
-        { id: 'log', label: 'Open the noise line from movie night', hint: 'Search the log for "noise" and pick the newest line. It is a notice, so make sure **Warnings and alerts only** is unchecked.', check: openedLog((e) => noiseLine(e) && Number(e.fields?.noise) > 10 && Number(e.fields?.noise) <= 50) },
+        { id: 'scan', label: 'Scan from the [[desk]] during movie night', objective: 'Measure the noise the [[desk]] hears during movie night', check: ({ sim, since }) => scannedInMovieNight(sim, since) },
+        { id: 'log', label: 'Open the noise line from movie night', objective: 'Find what the [[wap]] logged about noise during movie night', hint: 'Search the log for "noise" and pick the newest line. It is a notice, so make sure **Warnings and alerts only** is unchecked.', check: openedLog((e) => noiseLine(e) && Number(e.fields?.noise) > 10 && Number(e.fields?.noise) <= 50) },
       ],
       questions: [
         {
@@ -612,7 +616,7 @@ export const watchTheAirLab: LabDef = {
         4. Open one of the alert lines in the Logs tab.
         :::
         :::objective
-        Test all four alarm rules on the last 14 days. Tune the noise alarm so it catches the jammer (88) but stays quiet on movie nights (up to 17). Other false alarms can stay. The question below asks about them. Then read one of the alerts in the log.
+        Test all four alarm rules on the last 14 days. Then tune the noise alarm so it catches the jammer but stays quiet on movie nights. Use the noise levels you found in the last two steps. Other false alarms can stay. The question below asks about them. Then read one of the alerts in the log.
         :::
       `,
       setup: setupAfterTwin,
@@ -624,19 +628,21 @@ export const watchTheAirLab: LabDef = {
         {
           id: 'catch',
           label: 'Replay with settings that catch every attack',
+          objective: 'Your alarms catch every attack in the last 14 days',
           hint: 'The jammer only sets off the noise alarm. Keep the noise rule on, with a level below 88.',
           check: ({ sim }) => currentReplay(sim)?.missed.length === 0,
         },
         {
           id: 'quiet',
           label: 'Replay with no alarm on movie night, and no attack missed',
+          objective: 'Your alarms stay quiet on movie nights and still miss no attack',
           hint: 'Movie nights reached a noise level of 17. The jammer reached 88. Choose a level between them, then replay.',
           check: ({ sim }) => {
             const r = currentReplay(sim);
             return !!r && r.missed.length === 0 && !r.falseAlarms.some(isMovieNight);
           },
         },
-        { id: 'read', label: 'Open an alert line in the Logs tab', hint: 'In the Logs tab, check the **Alerts only** box.', check: openedLog((e) => e.device === 'wap' && e.source === 'wids' && e.level === 'alert') },
+        { id: 'read', label: 'Open an alert line in the Logs tab', objective: 'Read one alert your alarms raised', hint: 'In the Logs tab, check the **Alerts only** box.', check: openedLog((e) => e.device === 'wap' && e.source === 'wids' && e.level === 'alert') },
       ],
       questions: [
         {

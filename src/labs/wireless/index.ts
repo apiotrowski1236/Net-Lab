@@ -152,12 +152,13 @@ export const wirelessLab: LabDef = {
         :::objective
         Find the network name of [[wap]], and the setting that shows the network is open.
         :::
+
         The dashed circle on the map shows how far its signal carries.
 
         > Everything here is a simulation. In it, the signal fades only with distance. Real walls weaken a signal, sometimes a lot, but they rarely stop it.
       `,
       focus: ['wap', 'mallory'],
-      goals: [{ id: 'look', label: 'Open [[wap]] and read its Wi-Fi settings', check: inspected('wap') }],
+      goals: [{ id: 'look', label: 'Open [[wap]] and read its Wi-Fi settings', objective: "Find the shelter network's name and security setting", check: inspected('wap') }],
       questions: [
         {
           id: 'reach',
@@ -202,8 +203,8 @@ export const wirelessLab: LabDef = {
       ],
       actions: [familySignin],
       goals: [
-        { id: 'scan', label: 'Scan the air from [[mallory]]', hint: 'In the Wi-Fi scanner card, press **Scan from Mallory**.', check: ({ sim, since }) => scannedFrom('mallory')(sim, since) },
-        { id: 'sniff', label: 'Turn on packet capture for [[mallory]]', check: ({ sim }) => sim.dev('mallory').sniffing },
+        { id: 'scan', label: 'Scan the air from [[mallory]]', objective: 'Find out which networks [[mallory]] hears from the lot', hint: 'In the Wi-Fi scanner card, press **Scan from Mallory**.', check: ({ sim, since }) => scannedFrom('mallory')(sim, since) },
+        { id: 'sniff', label: 'Turn on packet capture for [[mallory]]', objective: "[[mallory]]'s laptop keeps every frame it hears", check: ({ sim }) => sim.dev('mallory').sniffing },
         {
           id: 'caught',
           label: "Capture a family's login from the lot",
@@ -235,12 +236,12 @@ export const wirelessLab: LabDef = {
 
         :::guided
         Open [[wap]] and lower its **Signal strength**. Watch the dashed circle on the map. You want every family device inside it and [[mallory]]'s car outside it.
+
+        If you turn it down too far, some family devices, like the [[phonelot]], drop off. If that happens, turn it back up one level.
         :::
         :::objective
         Change [[wap]] so its reach holds every family device but leaves [[mallory]]'s car outside.
         :::
-
-        If you turn it down too far, some family devices, like the [[phonelot]], drop off. If that happens, turn it back up one level.
 
         Mallory's laptop has an ordinary Wi-Fi card. An attacker can also buy a **high-gain antenna**, a bigger antenna that picks up fainter signals from farther away.
       `,
@@ -279,20 +280,20 @@ export const wirelessLab: LabDef = {
 
         :::guided
         1. Open [[wap]] and turn **Broadcast the name** off. Families still join, because their phones remember the network.
-        2. In the Toolkit, scan from [[mallory]] again, and read the row for the shelter network.
+        2. In the Toolkit, scan from [[mallory]] again, and read the row for the shelter network. Mallory's scan still picks up the shelter, even though she can't join.
         :::
         :::objective
         Stop [[wap]] from announcing its name. Families still join, because their phones remember the network. Then find out whether [[mallory]] can still find the shelter network.
         :::
 
-        The dashed circle shows where a device can join. A scanner also hears weaker signals outside it, so Mallory's scan still picks up the shelter, even though she can't join.
+        The dashed circle shows where a device can join. A scanner also hears weaker signals outside it.
       `,
       focus: ['wap', 'mallory'],
       open: { inspect: 'wap' },
       tools: [{ kind: 'wifi-config', device: 'wap' }, { kind: 'wifi-scan', devices: ['mallory', 'desk'] }],
       goals: [
         { id: 'hidden', label: 'Hide the network name on [[wap]]', check: ({ sim }) => sim.dev('wap').wifi?.beacon === false },
-        { id: 'rescan', label: 'Scan from [[mallory]] after the name is hidden', hint: 'Open the Toolkit and press **Scan from Mallory**.', check: ({ sim, since }) => scannedHidden(sim, since) },
+        { id: 'rescan', label: 'Scan from [[mallory]] after the name is hidden', objective: 'Find out if [[mallory]] can still see the hidden network', hint: 'Open the Toolkit and press **Scan from Mallory**.', check: ({ sim, since }) => scannedHidden(sim, since) },
       ],
       questions: [
         {
@@ -317,20 +318,24 @@ export const wirelessLab: LabDef = {
       body: md`
         Now encrypt the traffic. Mallory added a high-gain antenna and is back in range. She also has a **Wi-Fi cracker**, a tool that tries to break a network's passphrase.
 
+        **WPS** lets a device join with an 8-digit PIN instead of the passphrase. **WPA3** is the newest lock: an attacker cannot test guesses against a recording of a device joining.
+
         :::guided
         For each setting, open [[wap]], pick it under **Security**, type a passphrase, and press **Save**. Families can't join until a passphrase is saved, and each new one you save reaches them on their own. Then press **Mallory tries to crack it** here.
 
         1. **WEP**, with a short passphrase like \`shelter1\`. WEP is an old, broken lock.
         2. **WPA2** with a different short passphrase, like \`shelter2\`. Mallory learned the WEP one when she broke in, so it has to be new.
-        3. **WPA2** with a long passphrase nobody could guess, like four words that have nothing to do with each other. **WPS** is still on. WPS lets a device join with an 8-digit PIN instead of the passphrase.
+        3. **WPA2** with a long passphrase nobody could guess, like four words that have nothing to do with each other. **WPS** is still on.
         4. Turn **WPS** off and crack again.
         5. The PIN gave Mallory your passphrase, so she still gets in. Save a new long passphrase and crack once more.
+
+        Leave the network with a lock Mallory cannot break, using a passphrase that isn't a common password: WPA3, or WPA2 with a long passphrase. Either way, WPS must be off.
         :::
         :::objective
-        Try Mallory's cracker against each lock on [[wap]], from weak to strong: WEP, WPA2 with a short passphrase, then WPA2 with a long one, first with **WPS** on and then with it off. WPS lets a device join with an 8-digit PIN instead of the passphrase. Once Mallory breaks a lock, she knows its passphrase, so the next lock needs a new one. Families can't join until a passphrase is saved, and each new one you save reaches them on their own.
-        :::
+        Try Mallory's cracker against each lock on [[wap]], from weak to strong: WEP, WPA2 with a short passphrase, then WPA2 with a long one, first with **WPS** on and then with it off. Once Mallory breaks a lock, she knows its passphrase. Families can't join until a passphrase is saved, and each new one you save reaches them on their own.
 
-        Leave the network with a lock Mallory cannot break, using a passphrase that isn't a common password: **WPA3** (the newest: an attacker cannot test guesses against a recording of a device joining), or WPA2 with a long passphrase. Either way, WPS must be off.
+        Then leave the network with a lock Mallory cannot break.
+        :::
       `,
       setup: armMallory,
       focus: ['wap', 'mallory'],
@@ -379,11 +384,13 @@ export const wirelessLab: LabDef = {
         :::guided
         1. Open [[wap]] and turn on the **MAC filter**. Only the families' devices may join, so Mallory's laptop is turned away.
         2. Press **Mallory copies the Rivera phone's MAC**. She read an allowed address out of the air and set her card to it. Watch her get back on.
-        3. Switch **Who may join** to **Per-user login (EAP)**. Each family signs in to an **authentication server** (a computer that checks accounts) with its own account. The desk makes accounts only for families staying at the shelter, so Mallory, a visitor, has none.
+        3. Switch **Who may join** to **Per-user login (EAP)**.
         :::
         :::objective
-        Turn Mallory away with a **MAC filter** on [[wap]], so only the families' devices may join. Then find out whether a copied MAC gets her back on. Last, keep her out with a **per-user login** (EAP): each family signs in to an **authentication server** (a computer that checks accounts) with its own account. The desk makes accounts only for families staying at the shelter, so Mallory, a visitor, has none.
+        Turn Mallory away with a **MAC filter** on [[wap]], so only the families' devices may join. Then find out whether a copied MAC gets her back on. Last, keep her off for good, and keep every family on.
         :::
+
+        With a **per-user login** (EAP), each family signs in to an **authentication server** (a computer that checks accounts) with its own account. The desk makes accounts only for families staying at the shelter, so Mallory, a visitor, has none.
       `,
       setup: setupWhoJoins,
       focus: ['wap', 'mallory'],
@@ -395,6 +402,7 @@ export const wirelessLab: LabDef = {
         {
           id: 'copied',
           label: 'See Mallory get past the MAC filter with a copied MAC',
+          objective: 'Find out if a copied MAC gets Mallory past the filter',
           hint: "With the MAC filter on and **Who may join** set to **Shared passphrase**, press **Mallory copies the Rivera phone's MAC**.",
           check: ({ sim }) => {
             const ap = sim.dev('wap').wifi;
@@ -404,6 +412,7 @@ export const wirelessLab: LabDef = {
         {
           id: 'out',
           label: 'Switch to per-user login (EAP), so Mallory is off and the families stay on',
+          objective: 'Mallory stays off even with a copied MAC, and every family stays on',
           hint: 'Set **Who may join** to **Per-user login (EAP)**. Mallory has no account, so her copied MAC gets her nowhere.',
           check: ({ sim }) => sim.dev('wap').wifi?.auth === 'eap' && sim.dev('mallory').wifiClient?.joinedAp === undefined && familiesInRange(sim),
         },

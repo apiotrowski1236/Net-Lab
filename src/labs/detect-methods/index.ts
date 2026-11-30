@@ -229,7 +229,7 @@ export const detectMethodsLab: LabDef = {
       focus: [BENCH],
       tools: [{ kind: 'bench', device: BENCH, clients: [STREAM], methods: ['signature'], controls: ['db'] }],
       goals: [
-        { id: 'install', label: 'Install the October 2026 update', hint: 'The button is next to the signature database.', check: ({ sim }) => bench(sim).db === OCT },
+        { id: 'install', label: 'Install the October 2026 update', objective: 'The [[bench]] has the October 2026 signatures', hint: 'The button is next to the signature database.', check: ({ sim }) => bench(sim).db === OCT },
         {
           id: 'rerun',
           label: 'Run signature detection with the October database',
@@ -325,7 +325,7 @@ export const detectMethodsLab: LabDef = {
         3. Record the **Sep 14** baseline again, so the plant is left with a clean one.
         :::
         :::objective
-        Run anomaly detection at the plant with a Nov 9 baseline, and compare the result with your Sep 14 run. (Only runs made in this step count.) When you're done, leave the plant with its clean Sep 14 baseline.
+        Test your coworker's idea at the plant, and compare the result with your Sep 14 run. (Only runs made in this step count.) When you're done, put the Sep 14 baseline back.
         :::
       `,
       setup: (sim) => anomalyOn(sim, PLANT),
@@ -369,7 +369,7 @@ export const detectMethodsLab: LabDef = {
       id: 'anomaly-stream',
       title: 'Anomaly on StreamCo',
       body: md`
-        Anomaly detection worked well at the plant. Now try it on StreamCo.
+        Anomaly detection worked well at the plant. Now try it on StreamCo. A method's cost pays for the computers that run it.
 
         :::guided
         1. In the [[bench]], choose **Anomaly**.
@@ -377,12 +377,12 @@ export const detectMethodsLab: LabDef = {
         3. Keep the tolerance at ±25% and run it.
         4. Compare the new row in the table with your signature runs: what each caught, false alarms, and cost.
         5. Click a row to see that run's result again, with how long each catch took.
+
+        On this bench (real tools vary), comparing StreamCo's huge traffic with a baseline takes far more computing power than matching signatures.
         :::
         :::objective
-        Test anomaly detection on StreamCo, with a baseline from **Nov 5**, a clean day, and the tolerance at ±25%. Then compare it with your signature runs: what each caught, false alarms, cost, and how long each catch took.
+        Test anomaly detection on StreamCo, with a baseline from **Nov 5**, a clean day, and the tolerance at ±25%. Then compare it with your signature runs.
         :::
-
-        The cost pays for the computers that run the method. On this bench (real tools vary), comparing StreamCo's huge traffic with a baseline takes far more computing power than matching signatures.
       `,
       open: 'tools',
       focus: [BENCH, 'sc-net'],
@@ -444,7 +444,7 @@ export const detectMethodsLab: LabDef = {
         3. Then try ±200%.
         :::
         :::objective
-        Find the real alert that the analyst closed unread. Then change the tolerance until the analyst finds the stolen shows. Traffic in the hour they were stolen was +150%, and a wider tolerance raises fewer false alarms. Last, go wide enough that the bench misses the stolen shows completely.
+        Find the real alert that the analyst closed unread. Then change the tolerance until the analyst finds the stolen shows. Last, go wide enough that the bench misses the stolen shows completely.
         :::
       `,
       setup: fatigueRun,
@@ -455,6 +455,7 @@ export const detectMethodsLab: LabDef = {
         {
           id: 'closed',
           label: 'Open the real alert the analyst closed unread',
+          objective: 'Find the real alert the analyst never read',
           hint: 'In the analyst queue, click the 14:20 Content library row marked closed unread.',
           check: openedLog((e) => e.device === BENCH && e.fields?.attack === LEAK && e.fields?.queue === 'closed'),
         },
@@ -633,6 +634,7 @@ export const detectMethodsLab: LabDef = {
       title: 'Recommend a plan',
       body: md`
         Time to choose.
+
         :::guided
         Click [[bench]] to find the **Detection plan** card at the top of the Toolkit, and pick one method for each client.
         :::

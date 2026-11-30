@@ -158,7 +158,7 @@ You will see why that matters in the next two steps.
           hint: 'Press **Fan pings the ticket server** and watch the reply come back.',
           check: ({ sim, since }) => happened(sim, since, (e) => e.type === 'ping-reply' && e.device === 'fan' && e.from === WEB),
         },
-        { id: 'campus', label: 'Open [[campus]]', hint: 'Click [[campus]], then scroll to **Directed broadcasts**.', check: inspected('campus') },
+        { id: 'campus', label: 'Open [[campus]]', objective: 'Find the Directed broadcasts setting on [[campus]]', hint: 'Click [[campus]], then scroll to **Directed broadcasts**.', check: inspected('campus') },
       ],
       questions: [
         {
@@ -242,7 +242,7 @@ source address. The map labels forged packets FAKE and draws them in red. Real n
 2. Type the ticket server's address, \`192.0.2.10\`, in the **source** box. Press **Send**.
 :::
 :::objective
-From [[mallory]], ping [[pc1]] at \`198.51.100.11\` with a forged source: the ticket server's address, \`192.0.2.10\`.
+From [[mallory]], get [[pc1]] (\`198.51.100.11\`) to send a ping reply to the ticket server (\`192.0.2.10\`), which never pinged anyone.
 :::
 
 Watch where [[pc1]]'s reply goes. The result takes a few seconds. (Other campus computers may see the ping too and mark it "not for me".
@@ -254,6 +254,7 @@ Only [[pc1]] answers.)`,
         {
           id: 'forge',
           label: "Ping [[pc1]] with the ticket server's address as the source",
+          objective: '[[pc1]] gets a ping that seems to come from the ticket server',
           hint: 'Ping box `198.51.100.11`. Source box `192.0.2.10`, the ticket server.',
           check: ({ sim, since }) =>
             happened(sim, since, (e) => e.type === 'ping-sent' && e.device === 'mallory' && e.to === PC1 && e.from === WEB && !!e.forged),
@@ -344,6 +345,7 @@ it).`,
         {
           id: 'launch',
           label: 'Launch the storm',
+          objective: "Start Mallory's smurf attack",
           check: ({ sim, since }) =>
             happened(sim, since, (e) => e.type === 'ping-sent' && e.device === 'mallory' && e.to === CAMPUS_BCAST && e.from === WEB && !!e.forged),
         },
@@ -389,9 +391,7 @@ the [[botnet]] as one box.
 1. Press **Botnet attacks**.
 :::
 :::objective
-
 Start the [[botnet]] flood, and have [[fan]] try to buy a ticket while it runs.
-
 :::
 Hundreds of bots ping the ticket server from their own addresses. They forge
    nothing and use no amplifier.
@@ -452,23 +452,21 @@ Check the traffic on [[edge]]'s uplink.
 The uplink is far over its
 limit, full of echo replies to pings Hilltop never sent.
 
-**The cause** is at Westfield. Westfield's admin shares the campus router's log with Hilltop.
+**The cause** is at Westfield. Westfield's admin shares the campus router's log with Hilltop. (The log's
+**Source** column is not the ping's source address. It names the part of the router that wrote the line.)
 
 :::guided
 1. Open the **Logs** tab.
 2. Click the bottom [[campus]] line for pings sent to \`198.51.100.255\`. It is the newest one.
 3. In its details, find **src**, the ping's source address.
-:::
-:::objective
-
-In [[campus]]'s log, open the newest line for pings sent to \`198.51.100.255\`. Find its **src**, the ping's source address.
-
-:::
-(The **Source** column is something else: it
-   names the part of the router that wrote the line.)
 
 The src is the ticket server's address. Mallory forged it, so the log can't point to her. The oldest line
 shows Mallory's real address. That is your own test ping from step 2.
+:::
+:::objective
+In [[campus]]'s log, open the newest line for pings sent to \`198.51.100.255\`. Find out whose address those
+pings carry as their source.
+:::
 
 A sign like these is an **indicator of compromise (IoC)**: evidence that an attack is happening or has
 happened. No one got into Hilltop's computers here. The signs point to an attack on availability.`,
@@ -493,10 +491,11 @@ happened. No one got into Hilltop's computers here. The signs point to an attack
         });
       },
       goals: [
-        { id: 'meter', label: 'Open [[edge]] and read its Traffic meter', check: inspected('edge') },
+        { id: 'meter', label: 'Open [[edge]] and read its Traffic meter', objective: "Find out how busy [[edge]]'s uplink is", check: inspected('edge') },
         {
           id: 'logline',
           label: 'Open a campus log line for the forged broadcast-address pings',
+          objective: "Find a [[campus]] log line for the attack's pings",
           hint: 'In the Logs tab, open the bottom campus line for `198.51.100.255`. Its src should be `192.0.2.10`, not Mallory.',
           check: openedLog((e) => e.fields?.dst === CAMPUS_BCAST && e.fields?.proto === 'icmp' && e.fields?.src === WEB),
         },
@@ -529,9 +528,7 @@ network at once. Modern routers don't, unless someone turns it on.
 2. Press **Mallory tries again**.
 :::
 :::objective
-
 Stop [[campus]] from passing pings from the internet to the whole campus network. Then let Mallory try again, and check that the ticket server gets no replies.
-
 :::
 One forged ping goes to the campus broadcast address. The result takes a few
    seconds.`,
@@ -563,6 +560,7 @@ One forged ping goes to the campus broadcast address. The result takes a few
         {
           id: 'off',
           label: 'Turn off directed broadcasts on [[campus]]',
+          objective: '[[campus]] stops passing outside pings to every campus computer',
           hint: 'Click [[campus]] and switch **Directed broadcasts** off.',
           check: ({ sim }) => sim.dev('campus').directedBroadcast === false,
         },

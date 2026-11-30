@@ -264,17 +264,17 @@ export const homeNetworkLab: LabDef = {
 
         [[wifi]] has four numbered **home ports**, for devices in the home. [[router]] has one **internet port**. The cable from the family's **internet provider** (the company that connects homes to the internet, also called an **ISP**) goes there, and nothing else does: it leads out of the home.
 
+        :::guided
         Plug in three cables:
 
         - [[console]] into a home port on [[wifi]]
         - [[printer]] into a home port on [[wifi]]
         - [[router]]'s internet port into [[isp]]
 
-        :::guided
         Drag from one device to the other on the map, or use **Cables** in the **Toolkit** tab. To unplug a cable, click it on the map.
         :::
         :::objective
-        Make all three connections with the tools this step gives you.
+        Connect [[console]] and [[printer]] to the home network, and connect the home to the internet. Use the tools this step gives you.
         :::
 
         Watch [[console]] after you plug it in. It sends its first packets right away. Step 4 explains them.
@@ -435,8 +435,8 @@ export const homeNetworkLab: LabDef = {
           hint: 'Press **The TV restarts**. The TV leaves the Wi-Fi, joins again, and sends the four DHCP messages.',
           check: ({ sim, since }) => happened(sim, since, (e) => e.type === 'dhcp' && e.what === 'ack' && e.client === 'tv' && !e.quiet),
         },
-        { id: 'router', label: 'Find **Connected devices** on [[router]]', hint: 'Click the router on the map. Scroll down in the Inspect tab.', check: inspected('router') },
-        { id: 'phone', label: 'Open [[phone]] and compare its addresses', check: inspected('phone') },
+        { id: 'router', label: 'Find **Connected devices** on [[router]]', objective: "Find where [[router]] lists every device's addresses", hint: 'Click the router on the map. Scroll down in the Inspect tab.', check: inspected('router') },
+        { id: 'phone', label: 'Open [[phone]] and compare its addresses', objective: "Check that [[phone]]'s addresses match the router's list", check: inspected('phone') },
       ],
       questions: [
         {
@@ -478,16 +478,16 @@ export const homeNetworkLab: LabDef = {
         :::
         :::objective
         Send the homework from [[laptop]] to [[printer]].
-
         :::
-        Watch the laptop's packets go over the Wi-Fi to [[wifi]], then down the cable to [[printer]]. Print packets are marked PRINT. The laptop first asks who the printer is; step 6 explains that part.
+
+        Watch the laptop's packets go over the Wi-Fi to [[wifi]], then down the cable to [[printer]]. The laptop first asks who the printer is; step 6 explains that part.
 
         The **Capture** tab lists every packet the laptop sends or receives.
+
         :::guided
-        Click a print packet to open it, and find:
+        Print packets are marked PRINT. Click one to open it, and find:
         :::
         :::objective
-
         Find these lines in one of the print packets:
         :::
 
@@ -502,7 +502,7 @@ export const homeNetworkLab: LabDef = {
       actions: [printHomework],
       goals: [
         { id: 'printed', label: '[[printer]] prints the homework', hint: 'Press **Print the homework**. It takes a few seconds.', check: printed('laptop', 'homework') },
-        { id: 'opened', label: 'Open a print packet in the **Capture** tab', hint: 'Open the Capture tab and click a row marked PRINT. Its details open next to the list.', check: openedFrame('laptop', isPrint) },
+        { id: 'opened', label: 'Open a print packet in the **Capture** tab', objective: 'Look inside one of the print packets', hint: 'Open the Capture tab and click a row marked PRINT. Its details open next to the list.', check: openedFrame('laptop', isPrint) },
       ],
       questions: [
         {
@@ -610,7 +610,7 @@ export const homeNetworkLab: LabDef = {
       focus: ['phone', 'router', 'isp', 'video'],
       actions: [phoneVideo],
       goals: [
-        { id: 'gateway', label: 'Open [[phone]] and find its default gateway', hint: 'Click the phone. The default gateway is in the Inspect tab.', check: inspected('phone') },
+        { id: 'gateway', label: 'Open [[phone]] and find its default gateway', objective: "Find [[phone]]'s default gateway", hint: 'Click the phone. The default gateway is in the Inspect tab.', check: inspected('phone') },
         {
           id: 'video',
           label: 'The video loads on [[phone]]',
@@ -674,12 +674,14 @@ export const homeNetworkLab: LabDef = {
         {
           id: 'answer',
           label: "Open the laptop's answer in the **Capture** tab",
+          objective: "Find what [[router]] changed on the laptop's answer",
           hint: 'In the Capture tab, click the newest HTTP row from 198.51.100.20. Read the note under the IP packet.',
           check: openedFrame('laptop', (f) => f.ip?.app.kind === 'http-res' && !!f.ip.nat),
         },
         {
           id: 'table',
           label: 'Find **Address sharing (NAT)** on [[router]] after both answers arrive',
+          objective: "Read [[router]]'s address-sharing list after both answers arrive",
           hint: "Click the router. Each line is one device's conversation with the video site.",
           check: (c) => inspected('router')(c) && bothLoaded(c.sim, c.since),
         },
@@ -711,16 +713,16 @@ export const homeNetworkLab: LabDef = {
         :::
         :::objective
         Test it with a packet from the internet.
-
         :::
+
         [[stranger]], out on the internet, sends a packet to the home's public address. Nobody in the home asked for it, so the router's list has no line for it. The router **drops** it: it throws the packet away.
 
         The router writes what it did in its **log**, a list of events with the time of each.
+
         :::guided
         Open the **Logs** tab and click the line about the dropped packet.
         :::
         :::objective
-
         Find the router's record of what it did with that packet.
         :::
 
@@ -742,6 +744,7 @@ export const homeNetworkLab: LabDef = {
         {
           id: 'log',
           label: "Open the router's log line about it",
+          objective: "Find the router's record of the dropped packet",
           hint: 'Open the Logs tab and click the line that starts with Blocked.',
           check: openedLog((e) => e.source === 'nat' && e.fields?.action === 'drop'),
         },

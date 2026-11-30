@@ -339,6 +339,7 @@ export const netToolsLab: LabDef = {
         {
           id: 'name',
           label: 'Ping catalog.lakeside.example from [[pc1]]',
+          objective: 'Find the address catalog.lakeside.example leads to from [[pc1]]',
           hint: 'Type ping catalog.lakeside.example and press Enter. Watch the spelling.',
           check: ({ sim, since }) => pings(sim, 'pc1', since).some((r) => r.lookup?.name === NAME.catalog && r.lookup.status === 'found'),
         },
@@ -441,7 +442,7 @@ export const netToolsLab: LabDef = {
         5. Run the traceroute again at [[pc1]]. Wait for it to reach the site.
         :::
         :::objective
-        From [[pc1]], ping ebooks.example. (**Request timed out** means no answer came back in time.) Then trace the path to find where the packets stop, and use the notes below to read it. Report the break to the internet provider, and trace again to check the repair.
+        From [[pc1]], ping ebooks.example. (**Request timed out** means no answer came back in time.) Then find where on the path the packets stop, using the notes below to read the trace. Report the break to whoever can fix it, and check the repair.
         :::
 
         **How to read a trace.** traceroute sends packets with a small TTL. The router where the TTL hits 0 drops the packet and sends back a **time exceeded** message from its own address:
@@ -476,7 +477,7 @@ export const netToolsLab: LabDef = {
           hint: 'Type traceroute ebooks.example and press Enter. Wait for "Trace stopped".',
           check: ({ sim, since }) => brokenTrace(sim, since),
         },
-        { id: 'call', label: 'Report the break to the internet provider', hint: 'Press **Call the internet provider**.', check: ({ sim }) => internetFixed(sim) },
+        { id: 'call', label: 'Report the break to the internet provider', objective: 'Report the break to whoever can fix it', hint: 'Press **Call the internet provider**.', check: ({ sim }) => internetFixed(sim) },
         {
           id: 'again',
           label: 'Trace the path again, all the way to the site',
@@ -545,7 +546,7 @@ export const netToolsLab: LabDef = {
         4. Press [[button:unplug-pc2]] to cut it off until IT can check it.
         :::
         :::objective
-        Watch what [[pc2]] does while nobody is using it. Then list its connections and the programs behind them, find the one that doesn't belong, and cut [[pc2]] off until IT can check it.
+        Watch what [[pc2]] does while nobody is using it. Then find the connection that doesn't belong and the program behind it, and cut [[pc2]] off until IT can check it.
         :::
 
         Tip: \`-b\`, which adds the program, is a Windows option. Real Windows prints each program on its own line, in brackets.
@@ -565,6 +566,7 @@ export const netToolsLab: LabDef = {
         {
           id: 'netstat',
           label: 'List its connections and programs with `netstat -b`',
+          objective: 'Find which program on [[pc2]] opened each connection',
           hint: 'Type netstat -b and press Enter.',
           check: ({ sim, since }) => netstats(sim, 'pc2', since).some(showsRat),
         },
