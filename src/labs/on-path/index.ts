@@ -511,8 +511,8 @@ export const onPathLab: LabDef = {
         Switch sides. You are now the café's IT person.
 
         :::guided
-        1. Open [[router]] and read its **ARP table**. Two IP addresses point to the same MAC address: one device is pretending to be two.
-        2. In the router's **Addresses** table, find the row with 192.168.1.1 and copy its MAC address.
+        1. Open [[router]] and scroll to its **ARP table**. Two IP addresses point to the same MAC address: one device is pretending to be two.
+        2. Now get the router's real MAC address. It is not in the ARP table, because a device does not list itself there. Scroll back up to the **Addresses** table, which shows the router's own addresses. Find the row with 192.168.1.1 and copy its MAC address.
         3. In the Toolkit, use **Lock ARP entries** to lock 192.168.1.1 to that MAC on Alice. A locked entry, called a **static ARP entry**, ignores ARP replies.
         4. Use the ARP spoofer to poison Alice again. She should ignore it.
         :::
@@ -528,7 +528,7 @@ export const onPathLab: LabDef = {
         {
           id: 'lock',
           label: "Lock the router's MAC address on [[alice]]",
-          hint: "Alice's ARP table shows Mallory's MAC right now, so don't copy it from there. Open the router and copy the MAC from its Addresses table.",
+          hint: "Alice's ARP table shows Mallory's MAC right now, so don't copy it from there. Open the router and copy the MAC from its **Addresses** table, above the ARP table. That table shows the router's own addresses.",
           check: ({ sim }) => {
             const e = sim.dev('alice').arp[IP.router];
             return e?.via === 'static' && e.mac === MAC.router;
