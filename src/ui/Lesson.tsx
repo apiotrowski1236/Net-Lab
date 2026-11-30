@@ -16,7 +16,7 @@ import { hasEndpoint } from '../store/outbox';
 import { OverrideDialog } from './Override';
 import { debug } from './debug';
 import { guideHref } from '../routes';
-import { hasHintToggle, withHints } from '../labs/md';
+import { goalLabel, hasHintToggle, withHints } from '../labs/md';
 import { hintsOn } from '../store/profile';
 import { HintSwitch } from './HintSwitch';
 
@@ -360,7 +360,7 @@ function ActionOutcome({ session, step }: { session: LabSession; step: StepDef }
 }
 
 /** The notice that stands in for questions still locked behind goals. */
-function lockNotice(locked: QuestionDef[], step: StepDef, labels: Record<string, string>): string {
+function lockNotice(locked: QuestionDef[], step: StepDef, labels: Record<string, string>, hints: boolean): string {
   const ids = locked.flatMap((q) => (Array.isArray(q.afterGoals) ? q.afterGoals : []));
   const waits = locked.every((q) => Array.isArray(q.afterGoals)) && ids.length > 0;
   const what = locked.length > 1 ? `${locked.length} questions about what happens unlock` : 'A question about what happens unlocks';
@@ -368,7 +368,7 @@ function lockNotice(locked: QuestionDef[], step: StepDef, labels: Record<string,
   // Only some goals: name them, as plain text.
   const names = (step.goals ?? [])
     .filter((g) => ids.includes(g.id))
-    .map((g) => `“${g.label.replace(/`/g, '').replace(/\[\[([\w-]+)\]\]/g, (_, id: string) => labels[id] ?? id)}”`);
+    .map((g) => `“${goalLabel(g, hints).replace(/`/g, '').replace(/\[\[([\w-]+)\]\]/g, (_, id: string) => labels[id] ?? id)}”`);
   return `${what} when you finish ${names.join(' and ')}.`;
 }
 
@@ -456,8 +456,8 @@ export function LessonPanel({
   const toggle = useMemo(() => hasHintToggle(session.lab), [session.lab]);
   const hints = !toggle || hintsOn();
   const body = withHints(step.body, hints);
-  // The switch shows on the steps it changes: their text, or a goal's Hint.
-  const switchable = toggle && (body !== withHints(step.body, !hints) || !!step.goals?.some((g) => g.hint));
+  // The switch shows on the steps it changes: their text, a goal's wording, or a goal's Hint.
+  const switchable = toggle && (body !== withHints(step.body, !hints) || !!step.goals?.some((g) => g.hint || g.objective));
   // A button the instructions already show ([[button:id]]) isn't repeated under them.
   const rowActions = (step.actions ?? []).filter((a) => !body.includes(`[[button:${a.id}]]`));
   const actionLabels = useMemo<MdActions>(() => ({ labels: Object.fromEntries((step.actions ?? []).map((a) => [a.id, a.label])), live: true }), [step]);
@@ -638,7 +638,7 @@ export function LessonPanel({
                   <li key={g.id} class={`goal ${done ? 'done' : ''} ${fresh ? 'fresh' : ''}`}>
                     <span class="goal-box">{done && <Icon name="check" size={14} />}</span>
                     <span class="goal-text">
-                      <Prose src={g.label} labels={labels} onDevice={onDevice} />
+                      <Prose src={goalLabel(g, hints)} labels={labels} onDevice={onDevice} />
                       {!done && hints && g.hint && (
                         <details class="hint">
                           <summary>
@@ -662,7 +662,7 @@ export function LessonPanel({
             // Several locked questions share one notice.
             q === lockedQs[0] && (
               <div key={`${step.id}/${q.id}`} class="qcard locked">
-                <Icon name="lock" size={14} /> {lockNotice(lockedQs, step, labels)}
+                <Icon name="lock" size={14} /> {lockNotice(lockedQs, step, labels, hints)}
               </div>
             )
           ) : (

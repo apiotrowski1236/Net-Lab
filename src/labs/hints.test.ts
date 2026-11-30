@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CURRICULA } from '../curricula';
 import { LABS } from './index';
-import { hasHintToggle, hintBlocks, md, withHints } from './md';
+import { goalLabel, hasHintToggle, hintBlocks, md, withHints } from './md';
 import { isWorksheet } from './types';
 
 describe('withHints', () => {
@@ -26,6 +26,13 @@ describe('withHints', () => {
     expect(withHints(body, false)).toBe("The café Wi-Fi is **open**.\n\nCatch Alice's login with [[mallory]]'s laptop.\n\nA **packet sniffer** keeps those frames.");
   });
 
+  it('shows a goal\'s objective with hints off, and its label otherwise', () => {
+    const g = { label: 'Turn on IP forwarding for [[mallory]]', objective: "Alice's traffic flows through [[mallory]]" };
+    expect(goalLabel(g, true)).toBe(g.label);
+    expect(goalLabel(g, false)).toBe(g.objective);
+    expect(goalLabel({ label: 'Alice signs in' }, false)).toBe('Alice signs in');
+  });
+
   it('leaves a body with no blocks alone', () => {
     expect(withHints('Press **Go**.', false)).toBe('Press **Go**.');
   });
@@ -45,9 +52,18 @@ describe.each(LABS.map((l) => [l.id, l] as const))('lab %s: step-by-step hints',
   it('writes its hint blocks correctly, and only in step bodies', () => {
     for (const s of lab.steps) {
       expect(hintBlocks(s.body).error, s.id).toBeUndefined();
-      const elsewhere = [...(s.goals ?? []).flatMap((g) => [g.label, g.hint ?? '']), ...(s.questions ?? []).map((q) => q.prompt)];
+      const elsewhere = [...(s.goals ?? []).flatMap((g) => [g.label, g.objective ?? '', g.hint ?? '']), ...(s.questions ?? []).map((q) => q.prompt)];
       for (const text of elsewhere) expect(text, s.id).not.toMatch(/^:::/m);
     }
+  });
+
+  it('words a hints-off goal differently from its label, if at all', () => {
+    for (const s of lab.steps)
+      for (const g of s.goals ?? []) {
+        if (g.objective === undefined) continue;
+        expect(g.objective.trim(), `${s.id}/${g.id}`).not.toBe('');
+        expect(g.objective, `${s.id}/${g.id}`).not.toBe(g.label);
+      }
   });
 
   it('reads the same with hints on or off outside its blocks, and never shows an empty step', () => {

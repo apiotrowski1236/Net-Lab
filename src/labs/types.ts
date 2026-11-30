@@ -47,6 +47,12 @@ export interface CheckCtx {
 export interface GoalDef {
   id: string;
   label: string;
+  /**
+   * The goal as an outcome, shown in place of `label` when step-by-step hints
+   * are off: what to get done, not which button or tab does it. Leave it out
+   * when the label already reads that way. The report keeps `label`.
+   */
+  objective?: string;
   hint?: string;
   points?: number;
   check: (c: CheckCtx) => boolean;

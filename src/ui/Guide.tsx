@@ -5,7 +5,7 @@ import { isLesson, isWorksheet, type LabDef, type StepDef, type ToolSpec } from 
 import { Icon } from './icons';
 import { renderMarkdown, type MdActions } from './markdown';
 import { DEMO_NAME } from './demos/registry';
-import { hasHintToggle, withHints } from '../labs/md';
+import { goalLabel, hasHintToggle, withHints } from '../labs/md';
 import { hintsOn } from '../store/profile';
 import { HintSwitch } from './HintSwitch';
 
@@ -168,7 +168,7 @@ export function Guide({ lab }: { lab: LabDef }) {
                   <li key={g.id}>
                     <span class="guide-box" aria-hidden="true" />
                     <div>
-                      <Md src={g.label} labels={labels} />
+                      <Md src={goalLabel(g, hints)} labels={labels} />
                       {hints && g.hint && (
                         <div class="guide-hint">
                           <b>Hint:</b> <Md src={g.hint} labels={labels} />
