@@ -8284,3 +8284,99 @@ th.num .capfile-sort {
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Copy edit mode (dev server only, src/ui/copyEdit.tsx): click lesson text to change it
+   --------------------------------------------------------------------------- */
+.copy-editable {
+  cursor: text;
+  border-radius: 4px;
+  outline: 1px dashed var(--warn-line);
+  outline-offset: 2px;
+}
+div.copy-editable {
+  display: block;
+}
+.copy-editable:hover {
+  outline: 2px solid var(--warn);
+  background: var(--warn-soft);
+}
+.copy-editable.editing {
+  outline: 2px solid var(--warn);
+}
+/* Chips and lesson buttons inside editable text open the editor, not themselves. */
+.copy-editable * {
+  cursor: text;
+}
+.copy-editor {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--warn-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+.copy-editor-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.copy-editor-head code {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.copy-editor textarea {
+  width: 100%;
+  min-height: 4em;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 8px;
+  overflow: auto;
+}
+.copy-editor-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.copy-editor-foot .muted {
+  flex: 1;
+}
+.copy-editor-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: var(--good-soft);
+  color: var(--good-ink);
+  border: 1px solid var(--good-line);
+  border-radius: 8px;
+}
+.guide-options li:has(.guide-edit-note) {
+  flex-wrap: wrap;
+}
+.guide-edit-note {
+  flex-basis: 100%;
+  margin: 2px 0 4px 28px;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.guide-q > .guide-edit-note {
+  margin-left: 0;
+}

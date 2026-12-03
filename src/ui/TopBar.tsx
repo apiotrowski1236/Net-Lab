@@ -11,6 +11,7 @@ import { Icon } from './icons';
 import { openProfile, switchStudent } from './ProfileDialog';
 import { theme, toggleTheme } from './theme';
 import { debug, debugAvailable, toggleDebug } from './debug';
+import { CopyEditToggle } from './copyEdit';
 
 function ago(ms: number): string {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -226,6 +227,7 @@ export function TopBar({ session }: { session: LabSession }) {
       </div>
       <SaveStatus syncKey={`${profile.value.id}:${session.lab.id}`} />
       <DebugToggle />
+      <CopyEditToggle />
       <ThemeToggle />
       <StudentChip />
     </header>

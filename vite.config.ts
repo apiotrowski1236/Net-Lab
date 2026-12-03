@@ -44,9 +44,48 @@ function offlineServiceWorker(): Plugin {
   };
 }
 
+/**
+ * Copy edit mode (dev server only): the page posts edited lesson text to
+ * /__copy-edit/source and /__copy-edit/save, and src/dev/copyEditServer.ts
+ * writes it into the lab's source file. See src/ui/copyEdit.tsx.
+ */
+function copyEdit(): Plugin {
+  return {
+    name: 'netlab-copy-edit',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__copy-edit', async (req, res) => {
+        const reply = (status: number, body: object) => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        // It writes files, so only from this computer, even when the dev server is shared with --host.
+        if (!/^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress ?? '')) return reply(403, { error: 'Copy edits only work on the computer running the dev server.' });
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        // And only from this site's own pages: another site open in the same browser could
+        // post here too. A JSON body forces the browser to ask first, and the Origin must match.
+        const origin = req.headers.origin;
+        if (!/^application\/json\b/.test(req.headers['content-type'] ?? '') || (origin !== undefined && origin.replace(/^https?:\/\//, '') !== req.headers.host)) {
+          return reply(403, { error: 'Copy edits only come from the NetLab dev site.' });
+        }
+        let raw = '';
+        for await (const chunk of req) raw += chunk;
+        try {
+          const mod = (await server.ssrLoadModule('/src/dev/copyEditServer.ts')) as { handle: (root: string, action: string, raw: string) => { status: number; body: object } };
+          const r = mod.handle(server.config.root, (req.url ?? '').replace(/^\/|\?.*$/g, ''), raw);
+          reply(r.status, r.body);
+        } catch (e) {
+          reply(500, { error: `Copy edit failed: ${(e as Error).message}` });
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [preact(), offlineServiceWorker()],
+  plugins: [preact(), offlineServiceWorker(), copyEdit()],
   build: {
     // Oldest browsers NetLab supports: Safari 14.1 (2021) and Chrome, Edge, and Firefox of the same age.
     target: ['es2020', 'safari14', 'chrome87', 'edge88', 'firefox78'],
