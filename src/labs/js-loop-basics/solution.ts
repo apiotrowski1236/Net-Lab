@@ -46,15 +46,15 @@ console.log("Race over!");
 `;
 
 export const FOR_LOOPS = `let cheers = 3;
-let top = 50;
+let limit = 50;
 
 // Task 1: print Hooray! as many times as cheers says.
 for (let i = 0; i < cheers; i++) {
   console.log("Hooray!");
 }
 
-// Task 2: print 5, 10, 15, and so on, up to top.
-for (let i = 5; i <= top; i += 5) {
+// Task 2: print 5, 10, 15, and so on, up to limit.
+for (let i = 5; i <= limit; i += 5) {
   console.log(i);
 }
 `;

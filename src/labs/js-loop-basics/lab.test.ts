@@ -173,6 +173,7 @@ describe('step 4: countdown', () => {
     ['update first', cd('while (count > 0) {\n  count = count - 1;\n  console.log(count);\n}'), 'Your countdown skips the first number and prints 0, because `count` goes down before it prints. In the body, print first, then subtract 1.'],
     ['down to 0', cd('while (count >= 0) {\n  console.log(count);\n  count = count - 1;\n}'), 'Your countdown goes down to 0. Stop at 1: keep going while `count > 0`.'],
     ['stops at 2', cd('while (count > 1) {\n  console.log(count);\n  count = count - 1;\n}'), 'Your countdown stops at 2, one number early. Keep going while `count > 0`, so that 1 prints too.'],
+    ['down by 2', cd('while (count > 0) {\n  console.log(count);\n  count = count - 2;\n}'), 'Your numbers go down by 2. Make `count` 1 smaller on each pass: `count = count - 1;`.'],
     ['never runs', cd('while (count < 0) {\n  console.log(count);\n  count = count - 1;\n}'), 'Your loop never ran, because its condition was false the first time. The loop should keep going while `count` is greater than 0.'],
     ['semicolon', cd('while (count > 0); {\n  console.log(count);\n  count--;\n}'), 'There is a semicolon right after a `while` or `for` header, so the loop has no body. Delete that semicolon.'],
     ['a for loop', cd('for (let i = count; i > 0; i--) {\n  console.log(i);\n}'), 'This step is for practicing `while`. Write a `while` loop here. You will write `for` loops later in this lesson.'],
@@ -194,7 +195,7 @@ describe('step 6: the race that never ends', () => {
 });
 
 describe('step 9: for loops', () => {
-  const fl = (a: string, b = '') => `let cheers = 3;\nlet top = 50;\n\n${a}\n\n${b}\n`;
+  const fl = (a: string, b = '') => `let cheers = 3;\nlet limit = 50;\n\n${a}\n\n${b}\n`;
   const H = 'for (let i = 0; i < cheers; i++) {\n  console.log("Hooray!");\n}';
   wrong('loops', [
     ['the starter', undefined, 'Write a `for` loop under the Task 1 comment, and print `Hooray!` in its body.'],
@@ -202,12 +203,13 @@ describe('step 9: for loops', () => {
     ['0 and <=', fl('for (let i = 0; i <= cheers; i++) {\n  console.log("Hooray!");\n}'), 'The check set `cheers` to 4, and your loop printed 5 cheers, one too many. Starting at 0 with `<=` counts 0, 1, 2, 3, 4. Use `i < cheers`.'],
     ['a while loop', fl('let k = 0;\nwhile (k < cheers) {\n  console.log("Hooray!");\n  k++;\n}'), 'This step is for practicing `for`. Write Task 1 with a `for` loop.'],
     ['no task 2', fl(H), 'Write a second `for` loop under the Task 2 comment, and print the loop variable in its body.'],
-    ['by 1', fl(H, 'for (let i = 5; i <= top; i++) {\n  console.log(i);\n}'), 'Your numbers go up by 1. Change the update at the end of the header to `i += 5`.'],
-    ['< top', fl(H, 'for (let i = 5; i < top; i += 5) {\n  console.log(i);\n}'), 'The check set `top` to 20, and your list stopped at 15. `i < top` is false when `i` is 20. Use `i <= top`.'],
-    ['from 0', fl(H, 'for (let i = 0; i <= top; i += 5) {\n  console.log(i);\n}'), 'Your list starts at 0. Start `i` at 5.'],
-    ['typed 50', fl(H, 'for (let i = 5; i <= 50; i += 5) {\n  console.log(i);\n}'), 'The check set `top` to 20, and your list went past 20. Use `top` in the condition, not a number.'],
+    ['by 1', fl(H, 'for (let i = 5; i <= limit; i++) {\n  console.log(i);\n}'), 'Your numbers go up by 1. Change the update at the end of the header to `i += 5`.'],
+    ['< limit', fl(H, 'for (let i = 5; i < limit; i += 5) {\n  console.log(i);\n}'), 'The check set `limit` to 20, and your list stopped at 15. `i < limit` is false when `i` is 20. Use `i <= limit`.'],
+    ['task 2 never ends', fl(H, 'for (let i = 5; i <= limit; i + 5) {\n  console.log(i);\n}'), '`i` never changes, so the condition stays true and the loop never ends. Check the update at the end of the header. To count by 5, use `i += 5`.'],
+    ['from 0', fl(H, 'for (let i = 0; i <= limit; i += 5) {\n  console.log(i);\n}'), 'Your list starts at 0. Start `i` at 5.'],
+    ['typed 50', fl(H, 'for (let i = 5; i <= 50; i += 5) {\n  console.log(i);\n}'), 'The check set `limit` to 20, and your list went past 20. Use `limit` in the condition, not a number.'],
   ]);
-  test('1 to cheers, and i * 5, work too', () => expectCorrect(editor('loops'), fl('for (let i = 1; i <= cheers; i++) {\n  console.log("Hooray!");\n}', 'for (let i = 1; i <= top / 5; i++) {\n  console.log(i * 5);\n}')));
+  test('1 to cheers, and i * 5, work too', () => expectCorrect(editor('loops'), fl('for (let i = 1; i <= cheers; i++) {\n  console.log("Hooray!");\n}', 'for (let i = 1; i <= limit / 5; i++) {\n  console.log(i * 5);\n}')));
 });
 
 describe('optional: stars', () => {

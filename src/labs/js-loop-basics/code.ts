@@ -120,6 +120,7 @@ export const COUNTS_DOWN = check(
     if (!passes(r)) return 'Your loop never ran, because its condition was false the first time. The loop should keep going while `count` is greater than 0.';
     if (!n.length) return 'Print `count` inside the loop, with `console.log(count);`, so that each number shows up on its own line.';
     if (n.length > 1 && n[1] > n[0]) return 'These numbers go up. Make `count` 1 smaller on each pass: `count = count - 1;`.';
+    if (n.length > 1 && n[0] - n[1] !== 1) return `Your numbers go down by ${n[0] - n[1]}. Make \`count\` 1 smaller on each pass: \`count = count - 1;\`.`;
     if (n[0] === 7 && lastOf(n) === 0) return 'Your countdown skips the first number and prints 0, because `count` goes down before it prints. In the body, print first, then subtract 1.';
     if (n[0] !== 8) return `The check set \`count\` to 8, and your countdown started at ${n[0]}. Print \`count\` itself, so that the countdown starts wherever \`count\` starts.`;
     if (lastOf(n) === 0) return 'Your countdown goes down to 0. Stop at 1: keep going while `count > 0`.';
@@ -180,12 +181,12 @@ export const RACE_ENDS = check(
 // --- step 9: for loops --------------------------------------------------------
 
 export const FOR_START = script(`let cheers = 3;
-let top = 50;
+let limit = 50;
 
 // Task 1: print Hooray! as many times as cheers says.
 
 
-// Task 2: print 5, 10, 15, and so on, up to top.
+// Task 2: print 5, 10, 15, and so on, up to limit.
 
 `);
 
@@ -198,15 +199,16 @@ export const HOORAY = check(
   'hooray',
   'Print Hooray! as many times as cheers says, with a for loop',
   (c) => {
-    const r = c.run({ data: { cheers: 4, top: 20 } });
+    const r = c.run({ data: { cheers: 4, limit: 20 } });
     if (r.dataMissing.length) return keepName(r.dataMissing[0]);
     if (r.error) return BROKE;
     const loop = loopWith(c, /hooray/i);
     if (!loop) return hoorays(r) ? 'Print `Hooray!` from inside a `for` loop, so that one line of code prints it again and again.' : 'Write a `for` loop under the Task 1 comment, and print `Hooray!` in its body.';
     if (loop.kind !== 'for') return 'This step is for practicing `for`. Write Task 1 with a `for` loop.';
-    if (r.status === 'limit') return 'Your Hooray! loop never ends. Check the update at the end of the header: `i++` makes `i` go up by 1.';
     const n = hoorays(r);
     if (n === 4) return undefined;
+    // The run also holds Task 2, so a stop at the limit is this loop's only when it printed too many cheers.
+    if (r.status === 'limit') return n > 4 ? 'Your Hooray! loop never ends. Check the update at the end of the header: `i++` makes `i` go up by 1.' : 'Your program never ended, so the Hooray! loop never finished. Read the message under the output, and fix the loop that never ends.';
     if (n === 3) return 'The check set `cheers` to 4, and your loop still printed 3 cheers. Use `cheers` in the condition instead of a number: `i < cheers`.';
     if (n === 5) return 'The check set `cheers` to 4, and your loop printed 5 cheers, one too many. Starting at 0 with `<=` counts 0, 1, 2, 3, 4. Use `i < cheers`.';
     if (n === 0) return 'Your loop printed no cheers, because its condition was false the first time. Start at 0 and keep going while `i < cheers`.';
@@ -217,9 +219,9 @@ export const HOORAY = check(
 
 export const FIVES = check(
   'fives',
-  'Print 5, 10, 15, and so on, up to top, with a for loop',
+  'Print 5, 10, 15, and so on, up to limit, with a for loop',
   (c) => {
-    const r = c.run({ data: { cheers: 1, top: 20 } });
+    const r = c.run({ data: { cheers: 1, limit: 20 } });
     if (r.dataMissing.length) return keepName(r.dataMissing[0]);
     if (r.error) return BROKE;
     const n = numberLines(r);
@@ -232,12 +234,12 @@ export const FIVES = check(
     if (n.length > 1 && n[1] - n[0] !== 5) return `Your numbers go up by ${n[1] - n[0]}. Change the update to \`i += 5\`.`;
     if (n[0] === 0) return 'Your list starts at 0. Start `i` at 5.';
     if (n[0] !== 5) return `Your list starts at ${n[0]}. Start \`i\` at 5.`;
-    if (lastOf(n)! > 20) return 'The check set `top` to 20, and your list went past 20. Use `top` in the condition, not a number.';
-    if (lastOf(n) === 15) return 'The check set `top` to 20, and your list stopped at 15. `i < top` is false when `i` is 20. Use `i <= top`.';
-    if (lastOf(n)! < 20) return 'The check set `top` to 20, and your list stopped early. Use `top` in the condition: `i <= top`.';
-    return same(n, [5, 10, 15, 20]) ? undefined : 'Print each number from 5 up to `top`, counting by 5, one on each line.';
+    if (lastOf(n)! > 20) return 'The check set `limit` to 20, and your list went past 20. Use `limit` in the condition, not a number.';
+    if (lastOf(n) === 15) return 'The check set `limit` to 20, and your list stopped at 15. `i < limit` is false when `i` is 20. Use `i <= limit`.';
+    if (lastOf(n)! < 20) return 'The check set `limit` to 20, and your list stopped early. Use `limit` in the condition: `i <= limit`.';
+    return same(n, [5, 10, 15, 20]) ? undefined : 'Print each number from 5 up to `limit`, counting by 5, one on each line.';
   },
-  ['Write a new `for` loop. Its start is 5, and its update counts by 5.', 'The condition keeps going while `i` is less than or equal to `top`.', 'Write `for (let i = 5; i <= top; i += 5) {`, then `console.log(i);`, then `}`.'],
+  ['Write a new `for` loop. Its start is 5, and its update counts by 5.', 'The condition keeps going while `i` is less than or equal to `limit`.', 'Write `for (let i = 5; i <= limit; i += 5) {`, then `console.log(i);`, then `}`.'],
 );
 
 // --- optional: a triangle of stars ------------------------------------------

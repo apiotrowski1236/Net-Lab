@@ -313,12 +313,12 @@ export const jsLoopBasicsLab: LabDef = {
         }
         \`\`\`
 
-        The check also tries other values for \`cheers\` and \`top\`, so use those variables in your loops.
+        The check also tries other values for \`cheers\` and \`limit\`, so use those variables in your loops.
 
         **for or while?** Either loop can do any job. Most programmers pick \`for\` when they know how many passes the loop needs before it starts. They pick \`while\` when the loop keeps going until something happens.
       `,
       demos: [forEditor],
-      goals: [passed('loops', code.HOORAY, 'Print Hooray! as many times as cheers says.'), passed('loops', code.FIVES, 'Print 5, 10, 15, and so on, up to top.')],
+      goals: [passed('loops', code.HOORAY, 'Print Hooray! as many times as cheers says.'), passed('loops', code.FIVES, 'Print 5, 10, 15, and so on, up to limit.')],
       questions: [
         {
           id: 'which-loop',
