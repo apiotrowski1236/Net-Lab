@@ -66,7 +66,7 @@ function copyEdit(): Plugin {
         // And only from this site's own pages: another site open in the same browser could
         // post here too. A JSON body forces the browser to ask first, and the Origin must match.
         const origin = req.headers.origin;
-        if (!/^application\/json\b/.test(req.headers['content-type'] ?? '') || (origin && new URL(origin).host !== req.headers.host)) {
+        if (!/^application\/json\b/.test(req.headers['content-type'] ?? '') || (origin !== undefined && origin.replace(/^https?:\/\//, '') !== req.headers.host)) {
           return reply(403, { error: 'Copy edits only come from the NetLab dev site.' });
         }
         let raw = '';
