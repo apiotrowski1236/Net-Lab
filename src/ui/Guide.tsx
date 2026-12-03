@@ -3,7 +3,7 @@ import { useMemo } from 'preact/hooks';
 import { shuffledOptions } from '../labs/shuffle';
 import { isLesson, isWorksheet, type LabDef, type StepDef, type ToolSpec } from '../labs/types';
 import { Icon } from './icons';
-import { renderMarkdown, type MdActions } from './markdown';
+import { inlineMarkdown, renderMarkdown, type MdActions } from './markdown';
 import { DEMO_NAME } from './demos/registry';
 import { goalLabel, hasHintToggle, withHints } from '../labs/md';
 import { hintsOn } from '../store/profile';
@@ -191,7 +191,7 @@ export function Guide({ lab }: { lab: LabDef }) {
                   <ul class="guide-options">
                     {shuffledOptions(lab.id, s.id, q).map((o) => (
                       <li key={o.id}>
-                        <span class={`guide-box ${q.multi ? '' : 'round'}`} aria-hidden="true" /> {o.text}
+                        <span class={`guide-box ${q.multi ? '' : 'round'}`} aria-hidden="true" /> <span dangerouslySetInnerHTML={{ __html: inlineMarkdown(o.text) }} />
                       </li>
                     ))}
                   </ul>

@@ -9,7 +9,8 @@
 // Logs tab (open a line, cite a line), and the smurf Echo tool and
 // Directed broadcasts switch, and net-audit's vulnerability scanner, risk
 // register, and Security settings, and data-info's demos (survey, bias,
-// scatter plot, sources, metadata, scale).
+// scatter plot, sources, metadata, scale), and js-loop-basics's loop demos
+// (loop-trace, loop-builder).
 
 const SECURITY = { open: 'Open', wep: 'WEP', wpa: 'WPA', wpa2: 'WPA2', wpa3: 'WPA3' };
 const POWER = { 1: 'Lowest', 2: 'Low', 3: 'High', 4: 'Highest' };
@@ -80,6 +81,7 @@ async function drive(c, i, step, m) {
     return true;
   }
   if ('demo' in m && (await infoDemo(c, step, m))) return true;
+  if ('demo' in m && (await loopDemo(c, step, m))) return true;
   if (!('tool' in m)) return false;
 
   const a = m.tool;
@@ -368,5 +370,43 @@ async function infoDemo(c, step, m) {
   } else if ('computers' in input) {
     await press(`[data-computers="${input.computers}"]`, `${input.computers} computers`);
   } else throw new Error(`clickthrough has no UI driver for ${spec.kind} input ${JSON.stringify(input)}. Add one in drivers.mjs infoDemo.`);
+  return true;
+}
+
+/**
+ * js-loop-basics: loop-trace's Next, Skip to the end, and True or False
+ * guesses, and loop-builder's steppers, condition buttons, and update buttons.
+ * Returns false for any other demo.
+ */
+async function loopDemo(c, step, m) {
+  const spec = step.demos?.find((d) => d.id === m.demo);
+  if (!spec || !['loop-trace', 'loop-builder'].includes(spec.kind)) return false;
+  const { page, log } = c;
+  const stage = page.locator(`[data-demo="${m.demo}"]`);
+  const input = m.input;
+  if ('advance' in input) {
+    await stage.locator('.lp-next').click();
+    log('  press Next');
+  } else if ('finish' in input) {
+    await stage.locator('.lp-skip').click();
+    log('  press Skip to the end');
+  } else if ('predict' in input) {
+    await stage.locator(`[data-predict="${input.predict}"]`).click();
+    log(`  guess ${input.predict}`);
+  } else if ('loopSet' in input) {
+    const value = stage.locator(`[data-loop-value="${input.loopSet}"]`);
+    for (let k = 0; k < 50; k++) {
+      const now = Number(await value.textContent());
+      if (now === input.to) break;
+      await stage.locator(`[data-loop-set="${input.loopSet}"][data-dir="${input.to > now ? 1 : -1}"]`).click();
+    }
+    log(`  ${input.loopSet}: ${input.to}`);
+  } else if ('loopOp' in input) {
+    await stage.locator(`[data-loop-op="${input.loopOp}"]`).click();
+    log(`  condition: ${input.loopOp}`);
+  } else if ('loopBy' in input) {
+    await stage.locator(`[data-loop-by="${input.loopBy}"]`).click();
+    log(`  update by ${input.loopBy}`);
+  } else throw new Error(`clickthrough has no UI driver for ${spec.kind} input ${JSON.stringify(input)}. Add one in drivers.mjs loopDemo.`);
   return true;
 }

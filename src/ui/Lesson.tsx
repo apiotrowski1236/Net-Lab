@@ -131,7 +131,8 @@ function ChoiceCard({ session, step, q, labels, onDevice }: { session: LabSessio
               onClick={() => pick(o.id)}
             >
               <span class={`opt-mark ${q.multi ? 'square' : ''}`}>{isPicked ? <Icon name={nope ? 'x' : 'check'} size={14} /> : null}</span>
-              <span>{o.text}</span>
+              {/* `code` and **bold** only, so an option can quote a line of code. */}
+              <span dangerouslySetInnerHTML={{ __html: inlineMarkdown(o.text) }} />
             </button>
           );
         })}
