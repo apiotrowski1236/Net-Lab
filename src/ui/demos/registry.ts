@@ -24,6 +24,7 @@ import { ScaleView } from './Scale';
 import { ScatterView } from './Scatter';
 import { SourcesView } from './Sources';
 import { SurveyView } from './Survey';
+import { LoopBuilderView, LoopTraceView } from './Loops';
 
 /** The view for each kind of demo. Models are listed separately, in src/demos/registry.ts. */
 export const DEMO_VIEWS: { [K in DemoKind]: DemoView<Extract<DemoSpec, { kind: K }>, any> } = {
@@ -52,6 +53,9 @@ export const DEMO_VIEWS: { [K in DemoKind]: DemoView<Extract<DemoSpec, { kind: K
   sources: SourcesView,
   metadata: MetadataView,
   scale: ScaleView,
+  // js-loop-basics
+  'loop-trace': LoopTraceView,
+  'loop-builder': LoopBuilderView,
 };
 
 /** What a demo is called in the printed guide's "On screen" line. */
@@ -80,4 +84,6 @@ export const DEMO_NAME: Record<DemoKind, string> = {
   sources: 'Data sources',
   metadata: 'Photo and metadata',
   scale: 'Computers in parallel',
+  'loop-trace': 'Watch a loop run',
+  'loop-builder': 'Build a for loop',
 };

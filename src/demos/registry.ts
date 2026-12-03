@@ -21,6 +21,7 @@ import { scaleModel } from './scale';
 import { scatterModel } from './scatter';
 import { sourcesModel } from './sources';
 import { surveyModel } from './survey';
+import { loopBuilderModel, loopTraceModel } from './loops';
 import type { DemoKind, DemoModel, DemoSpec, NoteSpec } from './types';
 
 const noteModel: DemoModel<NoteSpec, Record<string, never>> = {
@@ -56,6 +57,9 @@ export const DEMO_MODELS: { [K in DemoKind]: DemoModel<Extract<DemoSpec, { kind:
   sources: sourcesModel,
   metadata: metadataModel,
   scale: scaleModel,
+  // js-loop-basics
+  'loop-trace': loopTraceModel,
+  'loop-builder': loopBuilderModel,
 };
 
 export function demoModel<S extends DemoSpec>(spec: S): DemoModel<S, unknown> {

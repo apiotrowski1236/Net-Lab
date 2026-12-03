@@ -314,7 +314,61 @@ export interface ScaleSpec extends DemoBase {
   kind: 'scale';
 }
 
+// js-loop-basics (src/demos/loops.ts)
+
+export type LoopOp = '<' | '<=' | '>' | '>=';
+
+/** A counting loop made of numbers: `let v = start`, check `v op end`, print, then `v += by`. */
+export interface LoopProgram {
+  style: 'while' | 'for';
+  /** The loop variable's name. */
+  v: string;
+  start: number;
+  op: LoopOp;
+  end: number;
+  /** How the variable changes after each pass. 0: the change line is missing, so the loop never ends. */
+  by: number;
+  /** Write the change in short form: `i++`, `i += 2`. Default: `i = i + 1`. */
+  short?: boolean;
+  /** The body prints this text, then the variable. Without it, the variable alone. */
+  label?: string;
+  /** Printed once, after the loop. */
+  after?: string;
+}
+
+/**
+ * Watch one loop run a move at a time: the code, a flowchart, a number line,
+ * the variable, and the output, with the part that just ran lit up in each.
+ */
+export interface LoopTraceSpec extends DemoBase {
+  kind: 'loop-trace';
+  loop: LoopProgram;
+  /** Before each check runs, the student says whether it will be true. */
+  predict?: boolean;
+  /** Also show the same loop written the other way (a for loop beside its while loop). */
+  twin?: boolean;
+  /** The number line's ends. */
+  line: { from: number; to: number };
+}
+
+/** Dials for a for loop's start, check, and change, and the numbers it prints on a number line. */
+export interface LoopBuilderSpec extends DemoBase {
+  kind: 'loop-builder';
+  /** The loop variable's name. Default i. */
+  v?: string;
+  /** The header to start from. */
+  init: { start: number; op: LoopOp; end: number; by: number };
+  /** Changes the student can pick, such as [1, 2, 5, -1]. */
+  bys: number[];
+  /** The number line's ends, which are also the most and least the start and end can be. */
+  line: { from: number; to: number };
+  /** Lists of numbers to make the loop print. */
+  targets: { values: number[] }[];
+}
+
 export type DemoSpec =
+  | LoopTraceSpec
+  | LoopBuilderSpec
   | SurveySpec
   | BiasSpec
   | ScatterSpec
@@ -412,7 +466,13 @@ export type DemoInput =
   | { meta: import('./infoData').MetaEdit }
   // scale
   | { dataset: import('./infoData').ScaleSet }
-  | { computers: number };
+  | { computers: number }
+  // loop-trace: Next is `advance`, Skip to the end is `finish`; a guess before a check
+  | { predict: boolean }
+  // loop-builder
+  | { loopSet: 'start' | 'end'; to: number }
+  | { loopOp: LoopOp }
+  | { loopBy: number };
 
 export type WireView = 'voltage' | 'light' | 'bits';
 

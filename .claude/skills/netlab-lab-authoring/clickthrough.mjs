@@ -671,7 +671,8 @@ async function answer(i, step) {
     if ((await card.count()) === 0) await fail(i, `question "${q.id}" isn't on screen (still locked?)`);
     if (q.kind === 'choice') {
       // Exact, so an answer of "0" doesn't pick the option "100".
-      for (const o of q.options.filter((o) => o.correct)) await card.locator('.option', { hasText: new RegExp(`^\\s*${o.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }).first().click();
+      // Options draw `code` and **bold**, so match the text without those marks.
+      for (const o of q.options.filter((o) => o.correct)) await card.locator('.option', { hasText: new RegExp(`^\\s*${o.text.replace(/`|\*\*/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }).first().click();
       await card.getByRole('button', { name: 'Check', exact: true }).click();
     } else {
       const text = key.text?.[q.id];
