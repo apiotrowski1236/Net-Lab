@@ -19,6 +19,7 @@ import { guideHref } from '../routes';
 import { goalLabel, hasHintToggle, withHints } from '../labs/md';
 import { hintsOn } from '../store/profile';
 import { HintSwitch } from './HintSwitch';
+import { Editable } from './copyEdit';
 
 // ---------------------------------------------------------------------------
 // Markdown body with device chips
@@ -84,6 +85,7 @@ function QNum({ q }: { q: QuestionDef }) {
 }
 
 function ChoiceCard({ session, step, q, labels, onDevice }: { session: LabSession; step: StepDef; q: ChoiceQuestion; labels: Record<string, string>; onDevice: (id: string) => void }) {
+  const lab = session.lab.id;
   const a = session.answer(step.id, q.id);
   const picked = new Set((a?.value ?? '').split(',').filter(Boolean));
   const options = useMemo(() => shuffledOptions(session.lab.id, step.id, q), [session.lab.id, step.id, q]);
@@ -114,7 +116,9 @@ function ChoiceCard({ session, step, q, labels, onDevice }: { session: LabSessio
     <div class={`qcard ${done ? 'correct' : wrong ? 'wrong' : ''}`}>
       <div class={`qprompt ${q.label ? 'numbered' : ''}`} id={promptId(step, q)}>
         <QNum q={q} />
-        <Prose src={q.prompt} labels={labels} onDevice={onDevice} />
+        <Editable lab={lab} value={q.prompt} field="prompt" ids={[step.id, q.id]} what="Question" block>
+          <Prose src={q.prompt} labels={labels} onDevice={onDevice} />
+        </Editable>
         {q.multi && <div class="muted small">Choose all that apply.</div>}
       </div>
       <div class="options" role={q.multi ? 'group' : 'radiogroup'} aria-labelledby={promptId(step, q)}>
@@ -132,7 +136,9 @@ function ChoiceCard({ session, step, q, labels, onDevice }: { session: LabSessio
             >
               <span class={`opt-mark ${q.multi ? 'square' : ''}`}>{isPicked ? <Icon name={nope ? 'x' : 'check'} size={14} /> : null}</span>
               {/* `code` and **bold** only, so an option can quote a line of code. */}
-              <span dangerouslySetInnerHTML={{ __html: inlineMarkdown(o.text) }} />
+              <Editable lab={lab} value={o.text} field="text" ids={[step.id, q.id, o.id]} what="Option">
+                <span dangerouslySetInnerHTML={{ __html: inlineMarkdown(o.text) }} />
+              </Editable>
             </button>
           );
         })}
@@ -147,12 +153,17 @@ function ChoiceCard({ session, step, q, labels, onDevice }: { session: LabSessio
       )}
       {wrong && (
         <div class="qfeedback bad" ref={fb} tabIndex={-1}>
-          <Inline text={feedback || (isLesson(session.lab) ? 'Not quite. Read the step again, then pick another answer.' : 'Not quite. Look at the network again, then pick another answer.')} />
+          <Editable lab={lab} value={feedback} field={wrongPicks.length ? 'feedback' : 'missed'} ids={[step.id, q.id, ...(wrongPicks.length === 1 ? [wrongPicks[0].id] : [])]} what="Feedback">
+            <Inline text={feedback || (isLesson(session.lab) ? 'Not quite. Read the step again, then pick another answer.' : 'Not quite. Look at the network again, then pick another answer.')} />
+          </Editable>
         </div>
       )}
       {done && (
         <div class="qfeedback good" ref={fb} tabIndex={-1}>
-          <strong>Correct!</strong> <Inline text={q.explain} />
+          <strong>Correct!</strong>{' '}
+          <Editable lab={lab} value={q.explain} field="explain" ids={[step.id, q.id]} what="Explanation">
+            <Inline text={q.explain} />
+          </Editable>
           <div class="muted small change-note">You can still change your answer.</div>
         </div>
       )}
@@ -180,6 +191,7 @@ function useVerdictInView(attempts: number | undefined) {
 }
 
 function TextCard({ session, step, q, labels, onDevice }: { session: LabSession; step: StepDef; q: TextQuestion; labels: Record<string, string>; onDevice: (id: string) => void }) {
+  const lab = session.lab.id;
   const a = session.answer(step.id, q.id);
   const [value, setValue] = useState(a?.value ?? '');
   useEffect(() => setValue(a?.value ?? ''), [step.id, q.id]);
@@ -195,7 +207,9 @@ function TextCard({ session, step, q, labels, onDevice }: { session: LabSession;
     <div class={`qcard ${auto && done ? 'correct' : wrong ? 'wrong' : ''}`}>
       <div class={`qprompt ${q.label ? 'numbered' : ''}`} id={promptId(step, q)}>
         <QNum q={q} />
-        <Prose src={q.prompt} labels={labels} onDevice={onDevice} />
+        <Editable lab={lab} value={q.prompt} field="prompt" ids={[step.id, q.id]} what="Question" block>
+          <Prose src={q.prompt} labels={labels} onDevice={onDevice} />
+        </Editable>
       </div>
       <textarea
         aria-labelledby={promptId(step, q)}
@@ -234,12 +248,17 @@ function TextCard({ session, step, q, labels, onDevice }: { session: LabSession;
       )}
       {wrong && (
         <div class="qfeedback bad" ref={fb} tabIndex={-1}>
-          <Inline text={wrongFeedback(q, a?.value ?? '', session.answerText)} />
+          <Editable lab={lab} value={wrongFeedback(q, a?.value ?? '', session.answerText)} ids={[step.id, q.id]} what="Feedback">
+            <Inline text={wrongFeedback(q, a?.value ?? '', session.answerText)} />
+          </Editable>
         </div>
       )}
       {auto && done && (
         <div class="qfeedback good" ref={fb} tabIndex={-1}>
-          <strong>Correct!</strong> <Inline text={q.explain} />
+          <strong>Correct!</strong>{' '}
+          <Editable lab={lab} value={q.explain} field="explain" ids={[step.id, q.id]} what="Explanation">
+            <Inline text={q.explain} />
+          </Editable>
         </div>
       )}
     </div>
@@ -597,10 +616,14 @@ export function LessonPanel({
           </div>
         )}
         <h2 class="step-title" tabIndex={-1} ref={title}>
-          {step.title}
+          <Editable lab={session.lab.id} value={step.title} field="title" ids={[step.id]} what="Step title">
+            {step.title}
+          </Editable>
         </h2>
         {step.extra && <ExtraChallengeBanner session={session} />}
-        <Prose src={body} labels={labels} onDevice={onDevice} actions={actionLabels} onAction={press} />
+        <Editable lab={session.lab.id} value={step.body} field="body" ids={[step.id]} what="Step instructions" block>
+          <Prose src={body} labels={labels} onDevice={onDevice} actions={actionLabels} onAction={press} />
+        </Editable>
 
         {captureTool && (
           // Keyboard users: the capture controls are many Tab presses away, past the map.
@@ -639,13 +662,24 @@ export function LessonPanel({
                   <li key={g.id} class={`goal ${done ? 'done' : ''} ${fresh ? 'fresh' : ''}`}>
                     <span class="goal-box">{done && <Icon name="check" size={14} />}</span>
                     <span class="goal-text">
-                      <Prose src={goalLabel(g, hints)} labels={labels} onDevice={onDevice} />
+                      <Editable
+                        lab={session.lab.id}
+                        value={goalLabel(g, hints)}
+                        field={!hints && g.objective ? 'objective' : 'label'}
+                        ids={[step.id, g.id]}
+                        what={!hints && g.objective ? 'Goal (hints off)' : 'Goal'}
+                        block
+                      >
+                        <Prose src={goalLabel(g, hints)} labels={labels} onDevice={onDevice} />
+                      </Editable>
                       {!done && hints && g.hint && (
                         <details class="hint">
                           <summary>
                             <Icon name="hint" size={13} /> Hint
                           </summary>
-                          <Prose src={g.hint} labels={labels} onDevice={onDevice} />
+                          <Editable lab={session.lab.id} value={g.hint} field="hint" ids={[step.id, g.id]} what="Goal hint" block>
+                            <Prose src={g.hint} labels={labels} onDevice={onDevice} />
+                          </Editable>
                         </details>
                       )}
                     </span>

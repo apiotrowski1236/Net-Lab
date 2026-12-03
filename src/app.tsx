@@ -8,6 +8,7 @@ import { LabPlayer } from './ui/LabPlayer';
 import { ProfileDialog } from './ui/ProfileDialog';
 import { TeacherPage } from './ui/TeacherPage';
 import { WorksheetPlayer } from './ui/Worksheet';
+import { CopyEditor } from './ui/copyEdit';
 
 const route = signal(location.hash || '#/');
 
@@ -33,7 +34,13 @@ export function App() {
     page.kind === 'lab' || page.kind === 'guide' ? `${page.lab.title} · NetLab` : page.kind === 'home' && page.cur ? `NetLab · ${page.cur.title}` : 'NetLab';
   if (page.kind === 'teacher') return <TeacherPage />;
   // The guide is reading material: no name needed, so it prints cleanly for a teacher.
-  if (page.kind === 'guide') return <Guide lab={page.lab} />;
+  if (page.kind === 'guide')
+    return (
+      <>
+        <Guide lab={page.lab} />
+        <CopyEditor />
+      </>
+    );
   return (
     <>
       {page.kind === 'lab' ? (
@@ -46,6 +53,7 @@ export function App() {
         <Home cur={page.cur} />
       )}
       <ProfileDialog suggest={page.cur?.id} onHome={page.kind === 'home'} />
+      <CopyEditor />
     </>
   );
 }
