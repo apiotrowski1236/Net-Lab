@@ -25,7 +25,7 @@ Neither runs student code. Both loops are built from numbers, so every trace end
 | 6 | fix | Run a race loop with no update, see the stop, and fix it | js editor | Lap 1 to 3, then Race over! |
 | 7 | for | Watch the lap loop as a `for` loop, with the `while` version beside it | loop-trace, twin | Run to the end; question: which header part runs once |
 | 8 | builder | Set the dials to print four lists | loop-builder | All four targets; question: start 10, `i < 5` runs 0 times |
-| 9 | write-for | Write two `for` loops: Hooray! `cheers` times, and 5, 10, 15 up to `top` | js editor | Hidden runs with other `cheers` and `top`; question: `for` or `while` for a password |
+| 9 | write-for | Write two `for` loops: Hooray! `cheers` times, and 5, 10, 15 up to `limit` | js editor | Hidden runs with other `cheers` and `limit`; question: `for` or `while` for a password |
 | 10 | reflect | Explain how a `while` loop runs, and what makes it infinite | | 40 words |
 | 11 | submit | | | |
 | 12 | stars | Optional extra challenge: a triangle of stars | js editor | Hidden run with `rows` = 3; no points |
