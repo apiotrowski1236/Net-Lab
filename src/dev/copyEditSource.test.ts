@@ -99,7 +99,8 @@ describe('copy edit on the real labs', () => {
         for (const [field, value, ids] of texts) {
           if (!value) continue;
           const hits = own.flatMap((x) => findText(x.f, x.code, value, { field, ids }).map((h) => ({ ...h, ...x })));
-          const top = hits.filter((h) => h.score === hits[0]?.score);
+          const best = Math.max(...hits.map((h) => h.score));
+          const top = hits.filter((h) => h.score === best);
           if (top.length !== 1) {
             // Text from a shared file or built in code is fine, as long as it's rare.
             missing.push(`${lab.id}/${s.id} ${field} (${top.length})`);

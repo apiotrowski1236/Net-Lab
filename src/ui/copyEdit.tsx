@@ -10,8 +10,9 @@ import { Icon } from './icons';
  * source file. Vite then reloads the lab with the new text.
  *
  * Only the dev server (`npm run dev`) has it: the server half is
- * src/dev/copyEditPlugin.ts. It edits text that is written as one string or
- * md`...` block in the lab's files. Text built in code (joined strings, helper
+ * src/dev/copyEditServer.ts, loaded by the copyEdit plugin in vite.config.ts.
+ * It edits text that is written as one string or md`...` block in the lab's
+ * files. Text built in code (joined strings, helper
  * functions) says so and has to be edited in the file.
  */
 const KEY = 'netlab:copy-edit';

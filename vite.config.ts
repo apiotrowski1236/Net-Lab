@@ -63,6 +63,12 @@ function copyEdit(): Plugin {
         // It writes files, so only from this computer, even when the dev server is shared with --host.
         if (!/^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress ?? '')) return reply(403, { error: 'Copy edits only work on the computer running the dev server.' });
         if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        // And only from this site's own pages: another site open in the same browser could
+        // post here too. A JSON body forces the browser to ask first, and the Origin must match.
+        const origin = req.headers.origin;
+        if (!/^application\/json\b/.test(req.headers['content-type'] ?? '') || (origin && new URL(origin).host !== req.headers.host)) {
+          return reply(403, { error: 'Copy edits only come from the NetLab dev site.' });
+        }
         let raw = '';
         for await (const chunk of req) raw += chunk;
         try {
