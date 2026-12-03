@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icons';
 
 /**
@@ -146,13 +146,6 @@ export function CopyEditor() {
         if (!live) return;
         setSource(r.source);
         setWhere(`${r.file}:${r.line}`);
-        requestAnimationFrame(() => {
-          const el = box.current;
-          if (!el) return;
-          el.focus({ preventScroll: true });
-          el.setSelectionRange(0, 0);
-          el.scrollTop = 0;
-        });
       },
       (e: Error) => live && setError(e.message),
     );
@@ -160,6 +153,17 @@ export function CopyEditor() {
       live = false;
     };
   }, [t]);
+
+  // Once the text arrives, put the cursor at its start. In the same commit that
+  // draws the box, so it can't move the cursor after typing has begun.
+  const loaded = source !== null;
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!loaded || !el) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(0, 0);
+    el.scrollTop = 0;
+  }, [t, loaded]);
 
   useEffect(() => {
     if (!lastSaved.value) return;
