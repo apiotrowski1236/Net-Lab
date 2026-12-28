@@ -27,13 +27,14 @@ import { jsLoopBasicsLab } from './js-loop-basics';
 import { jsLoopsLab } from './js-loops';
 import { jsDomLab } from './js-dom';
 import { p5DrawLab } from './p5-draw';
+import { p5LoopsLab } from './p5-loops';
 import { p5MoveLab } from './p5-move';
 import { p5GameLab } from './p5-game';
 import { hijackedSsh1Lab } from './hijacked-ssh-1';
 import type { LabDef, LabStub } from './types';
 
 /** Every playable lab, in the order they appear on the home page. */
-export const LABS: LabDef[] = [homeNetworkLab, packetCaptureLab, wiresharkLab, buildNetworkLab, netToolsLab, onPathLab, macFloodLab, dnsSpoofLab, smurfLab, routeHijackLab, netAuditLab, wirelessLab, segmentationLab, firewallLab, firewallTypesLab, logsLab, detectMethodsLab, captureAnalysisLab, watchTheAirLab, deviceAnalysisLab, binaryNumbersLab, compressionLab, dataInfoLab, javaClassesLab, jsArraysLab, jsLoopBasicsLab, jsLoopsLab, jsDomLab, p5DrawLab, p5MoveLab, p5GameLab, hijackedSsh1Lab];
+export const LABS: LabDef[] = [homeNetworkLab, packetCaptureLab, wiresharkLab, buildNetworkLab, netToolsLab, onPathLab, macFloodLab, dnsSpoofLab, smurfLab, routeHijackLab, netAuditLab, wirelessLab, segmentationLab, firewallLab, firewallTypesLab, logsLab, detectMethodsLab, captureAnalysisLab, watchTheAirLab, deviceAnalysisLab, binaryNumbersLab, compressionLab, dataInfoLab, javaClassesLab, jsArraysLab, jsLoopBasicsLab, jsLoopsLab, jsDomLab, p5DrawLab, p5LoopsLab, p5MoveLab, p5GameLab, hijackedSsh1Lab];
 
 /**
  * Planned labs, shown on the home page as "coming soon", in the order of the
